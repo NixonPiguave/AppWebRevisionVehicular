@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/guards/siem-admin.guard.spec.ts",
+    "src/app/paginas/administracion/siem/siem.spec.ts",
+    "src/app/paginas/inicio/navigation.spec.ts"
+  ]
+}

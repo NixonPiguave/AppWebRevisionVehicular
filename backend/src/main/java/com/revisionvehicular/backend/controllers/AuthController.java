@@ -10,6 +10,10 @@ import com.revisionvehicular.backend.service.srtv.ISesionUsuarioService;
 import com.revisionvehicular.backend.dtos.srtv.SesionUsuarioDTO;
 import com.revisionvehicular.backend.security.UserDatabaseContext;
 import com.revisionvehicular.backend.service.srtv.AuditoriaService;
+import com.revisionvehicular.backend.service.siem.SiemService;
+import com.revisionvehicular.backend.security.SiemAccessService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +39,8 @@ public class AuthController {
     private final ISesionUsuarioService sesionUsuarioService;
     private final JwtUtil jwtUtil;
     private final AuditoriaService auditoriaService;
+    private final SiemService siemService;
+    private final SiemAccessService siemAccessService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public AuthController(
@@ -43,7 +49,9 @@ public class AuthController {
             IOpcionMenuService opcionMenuService,
             ISesionUsuarioService sesionUsuarioService,
             JwtUtil jwtUtil,
-            AuditoriaService auditoriaService
+            AuditoriaService auditoriaService,
+            SiemService siemService,
+            SiemAccessService siemAccessService
     ) {
         this.usuarioRepository = usuarioRepository;
         this.usuarioRolesRepository = usuarioRolesRepository;
@@ -51,24 +59,32 @@ public class AuthController {
         this.sesionUsuarioService = sesionUsuarioService;
         this.jwtUtil = jwtUtil;
         this.auditoriaService = auditoriaService;
+        this.siemService = siemService;
+        this.siemAccessService = siemAccessService;
     }
 
     @GetMapping("/check-session")
-    public ResponseEntity<Void> checkSession() {
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Map<String, Boolean>> checkSession(org.springframework.security.core.Authentication auth) {
+        return ResponseEntity.ok(Map.of("administradorSiem", siemAccessService.esAdministrador(auth)));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {
+    public ResponseEntity<?> login(@RequestBody Map<String, String> credentials, HttpServletRequest request) {
         String usuario = credentials.get("usuario");
         String contrasena = credentials.get("contrasena");
 
+        if (usuario == null || usuario.isBlank() || usuario.length() > 100 || contrasena == null || contrasena.isBlank()) {
+            siemService.registrar(request, usuario, "LOGIN_FALLIDO", 401, "Credenciales incompletas o inválidas");
+            return ResponseEntity.status(401).body("Credenciales inválidas");
+        }
         Optional<Usuario> optionalUser = usuarioRepository.findByUsuario(usuario);
 
         if (optionalUser.isEmpty() || !passwordEncoder.matches(contrasena, optionalUser.get().getContrasena())) {
+            siemService.registrar(request, usuario, "LOGIN_FALLIDO", 401, "Credenciales inválidas");
             return ResponseEntity.status(401).body("Credenciales inválidas");
         }
         if (optionalUser.get().getEstado().equals("Inactivo")) {
+            siemService.registrar(request, usuario, "CUENTA_INACTIVA", 401, "Cuenta inactiva");
             return ResponseEntity.status(401).body("Usuario no se encuentra activo");
         }
 
@@ -79,6 +95,7 @@ public class AuthController {
         boolean tieneRolActivo = rolesUsuario != null && rolesUsuario.stream()
                 .anyMatch(ur -> ur.getRol() != null && "A".equals(ur.getRol().getEstado()));
         if (!tieneRolActivo) {
+            siemService.registrar(request, usuario, "CUENTA_INACTIVA", 401, "Sin roles activos");
             return ResponseEntity.status(401).body("Su cuenta no tiene acceso activo.");
         }
 
@@ -103,16 +120,20 @@ public class AuthController {
         response.put("nombre", user.getNombre() + " " + user.getApellido());
         response.put("usuarioId", user.getUsuarioId());
         response.put("rol", obtenerNombreRol(user));
+        response.put("administradorSiem", siemAccessService.esAdministrador(
+                new UsernamePasswordAuthenticationToken(user.getUsuario(), null, List.of())));
         response.put("permisos", permisos != null ? permisos : List.of());
         response.put("sesionAnteriorCerrada", Boolean.TRUE.equals(sesion.getSesionesAnterioresCerradas()));
 
+        siemService.registrar(request, usuario, "LOGIN_EXITOSO", 200, "Inicio de sesión correcto");
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/logout")
     public ResponseEntity<?> logout(
             @RequestHeader(value = "Authorization", required = false) String authHeader,
-            @RequestParam(value = "token", required = false) String tokenParam) {
+            @RequestParam(value = "token", required = false) String tokenParam,
+            HttpServletRequest request) {
         String token = null;
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
@@ -139,6 +160,7 @@ public class AuthController {
                             try {
                                 UserDatabaseContext.setCredentials(user.getUsuarioBaseDatos(), user.getContrasenaBaseDatos());
                                 auditoriaService.registrarAccion(user, "CIERRE_SESION");
+                                siemService.registrar(request, usuario, "LOGOUT", 200, "Cierre de sesión");
                             } catch (Exception ignored) {}
                         }
                     }

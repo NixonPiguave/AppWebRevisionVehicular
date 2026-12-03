@@ -3,6 +3,7 @@ export interface NavigationItem {
   route: string;
   permissions: string[];
   parentPermission?: string;
+  adminOnly?: boolean;
 }
 export interface NavigationGroup {
   label: string;
@@ -20,7 +21,7 @@ export function configurationSection(item: NavigationItem): string {
   if (item.route.includes('/inspeccion-rtv/')) return 'Líneas y equipos';
   if (item.route.includes('/defectos-inspeccion/')) return 'Defectos';
   if (item.route.includes('/configuracion-umbral/')) return 'Umbrales y criterios';
-  if (/\/(usuarios|roles|roles-postgres|accesos-rol|sesiones-activas)$/.test(item.route))
+  if (/\/(usuarios|roles|roles-postgres|accesos-rol|sesiones-activas|siem)$/.test(item.route))
     return 'Usuarios y permisos';
   return 'Organización y mantenimiento';
 }
@@ -295,6 +296,12 @@ export const NAVIGATION: NavigationGroup[] = [
         route: '/inicio/administracion/auditoria',
         permissions: ['menu_auditoria'],
         label: 'Auditoría',
+      },
+      {
+        route: '/inicio/administracion/siem',
+        permissions: [],
+        adminOnly: true,
+        label: 'SIEM · Seguridad',
       },
       {
         route: '/inicio/administracion/accesos-rol',

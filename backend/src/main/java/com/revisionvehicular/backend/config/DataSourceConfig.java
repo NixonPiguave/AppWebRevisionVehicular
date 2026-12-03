@@ -33,6 +33,20 @@ public class DataSourceConfig {
 
     private static final String DEFAULT_KEY = "default";
 
+    /** Mantiene el enrutamiento y los permisos por usuario para los módulos existentes. */
+    @Bean
+    @Primary
+    public org.springframework.jdbc.core.JdbcTemplate jdbcTemplate(DataSource dataSource) {
+        return new org.springframework.jdbc.core.JdbcTemplate(dataSource);
+    }
+
+    /** El SIEM usa la conexión del servidor, nunca las credenciales dinámicas del usuario. */
+    @Bean("siemJdbcTemplate")
+    public org.springframework.jdbc.core.JdbcTemplate siemJdbcTemplate() {
+        return new org.springframework.jdbc.core.JdbcTemplate(
+                getOrCreateDataSource(DEFAULT_KEY, defaultUsername, defaultPassword));
+    }
+
     @Bean
     @Primary
     public DataSource dataSource() {

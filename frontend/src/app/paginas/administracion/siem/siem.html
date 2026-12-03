@@ -1,0 +1,339 @@
+<div class="siem-page">
+  <header class="siem-header">
+    <div class="heading">
+      <span class="shield"><mat-icon>security</mat-icon></span>
+      <div>
+        <p class="eyebrow">SEGURIDAD DEL SISTEMA · ADMINISTRACIÓN</p>
+        <h1>Centro de monitoreo SIEM</h1>
+        <p>Eventos reales, correlación y revisión de alertas de RTV.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label
+        >Periodo<select [(ngModel)]="horas" (change)="filtrar()">
+          <option [ngValue]="1">Última hora</option>
+          <option [ngValue]="24">Últimas 24 horas</option>
+          <option [ngValue]="168">Últimos 7 días</option>
+        </select></label
+      >
+      <button type="button" class="primary" (click)="actualizar()" [disabled]="cargando">
+        <mat-icon>refresh</mat-icon>Actualizar
+      </button>
+    </div>
+  </header>
+  <div class="live-status">
+    <span class="live-dot" [class.offline]="!!error || !capturaSaludable"></span>
+    <span>{{
+      error
+        ? 'Sin actualización'
+        : cargando
+          ? 'Consultando eventos…'
+          : 'Actualización automática cada 10 segundos'
+    }}</span>
+    <span *ngIf="resumen"
+      >Última consulta:
+      {{ resumen.actualizado | date: 'dd/MM/yyyy HH:mm:ss' : '-0500' }} (Ecuador)</span
+    >
+  </div>
+  <p class="notice error" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="notice error" role="alert" *ngIf="!capturaSaludable">
+    La última captura de eventos falló. Revise la conexión, los permisos y los logs del backend.
+  </p>
+  <section class="kpis" aria-label="Indicadores del periodo">
+    <article>
+      <span>Eventos registrados</span><strong>{{ resumen?.eventos ?? '—' }}</strong
+      ><small>En el periodo seleccionado</small>
+    </article>
+    <article>
+      <span>Fallos de autenticación</span><strong>{{ resumen?.fallosLogin ?? '—' }}</strong
+      ><small>Credenciales inválidas</small>
+    </article>
+    <article>
+      <span>Accesos denegados</span><strong>{{ resumen?.accesosDenegados ?? '—' }}</strong
+      ><small>Respuestas 401 / 403 de la API</small>
+    </article>
+    <article class="attention">
+      <span>Alertas por revisar</span><strong>{{ resumen?.alertasAbiertas ?? '—' }}</strong
+      ><small>Estado abierto</small>
+    </article>
+    <article>
+      <span>Incidentes declarados</span><strong>{{ resumen?.incidentes ?? '—' }}</strong
+      ><small>Clasificados por el administrador</small>
+    </article>
+    <article class="critical-kpi">
+      <span>Críticas activas</span><strong>{{ resumen?.alertasCriticas ?? '—' }}</strong>
+      <small>Abiertas o declaradas incidente</small>
+    </article>
+  </section>
+  <div class="monitor-grid">
+    <section class="panel events-panel" aria-labelledby="eventos-title">
+      <div class="panel-heading">
+        <h2 id="eventos-title">Eventos normalizados</h2>
+        <span class="count">{{ eventos.total }} eventos</span>
+      </div>
+      <form class="filters" (ngSubmit)="filtrar()">
+        <label class="search"
+          >Buscar<input
+            name="busqueda"
+            [(ngModel)]="busqueda"
+            maxlength="100"
+            type="search"
+            placeholder="Usuario, IP, evento o ruta"
+        /></label>
+        <label
+          >Fuente<select name="fuente" [(ngModel)]="fuente">
+            <option value="">Todas</option>
+            <option value="AUTENTICACION">Autenticación</option>
+            <option value="API">API</option>
+            <option value="SIEM">SIEM</option>
+          </select></label
+        >
+        <label
+          >Severidad<select name="severidad" [(ngModel)]="severidad">
+            <option value="">Todas</option>
+            <option value="INFO">Informativa</option>
+            <option value="BAJA">Baja</option>
+            <option value="MEDIA">Media</option>
+            <option value="ALTA">Alta</option>
+            <option value="CRITICA">Crítica</option>
+          </select></label
+        >
+        <button type="submit" [disabled]="cargando">Filtrar</button>
+      </form>
+      <div
+        class="table-scroll"
+        tabindex="0"
+        aria-label="Tabla de eventos con desplazamiento horizontal"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th>Hora Ecuador</th>
+              <th>Fuente / evento</th>
+              <th>Usuario / IP</th>
+              <th>Operación</th>
+              <th>Severidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of eventos.contenido">
+              <td class="time">{{ e.fecha | date: 'dd/MM HH:mm:ss' : '-0500' }}</td>
+              <td>
+                <span class="source">{{ e.fuente }}</span><strong class="event-type">{{
+                  e.tipo
+                }}</strong>
+              </td>
+              <td>
+                <strong>{{ e.usuario || '—' }}</strong><small>{{ e.ip || '—' }}</small>
+                <small *ngIf="e.privilegiado">Cuenta administrativa</small>
+              </td>
+              <td>
+                <span class="route">{{ e.metodo }} {{ e.ruta }}</span
+                ><small>HTTP {{ e.estadoHttp }} · {{ e.detalle }}</small>
+              </td>
+              <td>
+                <span
+                  class="badge"
+                  [class.high]="e.severidad === 'ALTA'"
+                  [class.medium]="e.severidad === 'MEDIA'"
+                  [class.low]="e.severidad === 'BAJA'"
+                  [class.critical]="e.severidad === 'CRITICA'"
+                  >{{ etiquetaSeveridad(e.severidad) }}</span
+                >
+              </td>
+            </tr>
+            <tr *ngIf="!eventos.contenido.length">
+              <td colspan="5" class="empty">
+                {{
+                  cargando ? 'Cargando eventos…' : 'No hay eventos que coincidan con los filtros.'
+                }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button
+          type="button"
+          (click)="pagina('eventos', -1)"
+          [disabled]="cargando || paginaEventos === 0"
+        >
+          Anterior</button
+        ><span>Página {{ eventos.pagina + 1 }} · hasta 50 eventos</span
+        ><button
+          type="button"
+          (click)="pagina('eventos', 1)"
+          [disabled]="cargando || (eventos.pagina + 1) * 50 >= eventos.total"
+        >
+          Siguiente
+        </button>
+      </div>
+    </section>
+    <div class="side-panels">
+      <section class="panel" aria-label="Alertas y reglas de correlación">
+        <div class="tabs" role="group" aria-label="Seleccionar vista">
+          <button
+            type="button"
+            [class.active]="tab === 'alertas'"
+            [attr.aria-pressed]="tab === 'alertas'"
+            (click)="tab = 'alertas'"
+          >
+            Alertas <span>{{ alertas.total }}</span></button
+          ><button
+            type="button"
+            [class.active]="tab === 'reglas'"
+            [attr.aria-pressed]="tab === 'reglas'"
+            (click)="tab = 'reglas'"
+          >
+            Reglas de correlación
+          </button>
+        </div>
+        <ng-container *ngIf="tab === 'alertas'">
+          <label class="status-filter"
+            >Estado<select [(ngModel)]="estadoFiltro" (change)="filtrar()">
+              <option value="">Todos</option>
+              <option value="ABIERTA">Abiertas</option>
+              <option value="INCIDENTE">Incidentes</option>
+              <option value="DESCARTADA">Descartadas</option>
+            </select></label
+          >
+          <label class="status-filter"
+            >Severidad de alertas<select
+              name="severidadAlertas"
+              [(ngModel)]="severidadAlertas"
+              (change)="filtrar()"
+            >
+              <option value="">Todas</option>
+              <option value="CRITICA">Crítica</option>
+              <option value="ALTA">Alta</option>
+              <option value="MEDIA">Media</option>
+              <option value="BAJA">Baja</option>
+              <option value="INFO">Informativa</option>
+            </select></label
+          >
+          <div class="alert-list">
+            <button
+              type="button"
+              class="alert-card"
+              *ngFor="let a of alertas.contenido"
+              [class.selected]="seleccionada?.id === a.id"
+              [disabled]="guardando"
+              (click)="seleccionar(a)"
+            >
+              <div>
+                <span
+                  class="badge"
+                  [class.high]="a.severidad === 'ALTA'"
+                  [class.medium]="a.severidad === 'MEDIA'"
+                  [class.low]="a.severidad === 'BAJA'"
+                  [class.critical]="a.severidad === 'CRITICA'"
+                  >{{ etiquetaSeveridad(a.severidad) }}</span><span class="alert-state">{{
+                  a.estado
+                }}</span>
+              </div>
+              <strong>{{ a.regla }} · {{ a.titulo }}</strong
+              ><span>{{ a.entidad }}</span
+              ><small
+                >{{ a.ultimaFecha | date: 'dd/MM HH:mm:ss' : '-0500' }} ·
+                {{ a.evidencias }} evidencias</small
+              >
+            </button>
+            <p class="empty" *ngIf="!alertas.contenido.length">
+              No hay alertas para este periodo y estado.
+            </p>
+          </div>
+          <div class="pagination">
+            <button
+              type="button"
+              (click)="pagina('alertas', -1)"
+              [disabled]="cargando || paginaAlertas === 0"
+            >
+              Anterior</button
+            ><span>{{ alertas.pagina + 1 }}</span
+            ><button
+              type="button"
+              (click)="pagina('alertas', 1)"
+              [disabled]="cargando || (alertas.pagina + 1) * 50 >= alertas.total"
+            >
+              Siguiente
+            </button>
+          </div>
+        </ng-container>
+        <div class="rules" *ngIf="tab === 'reglas'">
+          <article *ngFor="let r of reglas">
+            <strong>{{ r.id }} · {{ r.nombre }}</strong>
+            <p>{{ r.descripcion }}</p>
+            <span
+              class="badge"
+              [class.high]="r.severidad === 'ALTA'"
+              [class.medium]="r.severidad === 'MEDIA'"
+              [class.low]="r.severidad === 'BAJA'"
+              [class.critical]="r.severidad === 'CRITICA'"
+              >{{ etiquetaSeveridad(r.severidad) }}</span
+            >
+          </article>
+          <p class="rule-note">
+            Reglas activas en el servidor. Los eventos se agrupan por entidad y bloques de 5
+            minutos; la detección consulta ventanas móviles. Una coincidencia posterior puede
+            ampliar sus evidencias.
+          </p>
+        </div>
+      </section>
+      <section class="panel detail" aria-labelledby="detalle-title">
+        <h2 id="detalle-title">Análisis y clasificación</h2>
+        <p class="empty" *ngIf="!seleccionada">
+          Seleccione una alerta para revisar sus evidencias y documentar una decisión.
+        </p>
+        <ng-container *ngIf="seleccionada as a">
+          <h3>#{{ a.id }} · {{ a.titulo }}</h3>
+          <p>{{ descripcionRegla(a.regla) }}</p>
+          <p class="muted">
+            {{ a.entidad }} · Primera detección:
+            {{ a.primeraFecha | date: 'dd/MM/yyyy HH:mm:ss' : '-0500' }}
+          </p>
+          <p class="muted" *ngIf="a.analista">Último analista: {{ a.analista }}</p>
+          <p *ngIf="cargandoEvidencias">Cargando evidencias…</p>
+          <ol class="evidence-list">
+            <li *ngFor="let e of evidencias">
+              <strong>#{{ e.id }} · {{ e.tipo }}</strong
+              ><span
+                >{{ e.fecha | date: 'dd/MM HH:mm:ss' : '-0500' }} · {{ e.usuario }} ·
+                {{ e.ip }}</span
+              ><small>{{ e.detalle }}</small>
+            </li>
+          </ol>
+          <form (ngSubmit)="guardar()" class="triage-form">
+            <label
+              >Clasificación<select
+                name="estadoTriaje"
+                [(ngModel)]="estadoTriaje"
+                [disabled]="guardando"
+              >
+                <option value="ABIERTA">Abierta / en investigación</option>
+                <option value="INCIDENTE">Declarar incidente</option>
+                <option value="DESCARTADA">Descartar con justificación</option>
+              </select></label
+            >
+            <label
+              >Nota de análisis obligatoria<textarea
+                name="nota"
+                [(ngModel)]="nota"
+                required
+                maxlength="1000"
+                rows="3"
+                [disabled]="guardando"
+                placeholder="Describa la revisión, evidencias y motivo de la decisión."
+              ></textarea>
+            </label>
+            <small>{{ nota.length }}/1000 caracteres</small>
+            <button type="submit" class="primary" [disabled]="guardando || !nota.trim()">
+              {{ guardando ? 'Guardando…' : 'Guardar clasificación' }}
+            </button>
+          </form>
+          <p class="notice error" role="alert" *ngIf="errorDetalle">{{ errorDetalle }}</p>
+          <p class="notice success" role="status" *ngIf="mensaje">{{ mensaje }}</p>
+        </ng-container>
+      </section>
+    </div>
+  </div>
+</div>

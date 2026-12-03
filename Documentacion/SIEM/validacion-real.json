@@ -1,0 +1,51 @@
+{
+  "fecha": "2026-12-02",
+  "entorno": "Aplicación real ya ejecutándose en la PC, Chrome, localhost:4200 y backend:8080",
+  "metodo": "Control nativo de Windows con observación de pantallas y accesibilidad; sin fixtures de red",
+  "usuario_aplicacion": "papoi123",
+  "pruebas": [
+    {"accion": "Cinco intentos fallidos desde el formulario de login", "resultado": "R1, alerta 4, cinco evidencias: eventos 56 a 60"},
+    {"accion": "Login correcto posterior con el administrador", "resultado": "R2, alerta 5, seis evidencias: eventos 56 a 61"},
+    {"accion": "Clasificar R2 con justificación de prueba controlada", "resultado": "Estado DESCARTADA, confirmación visible y evento TRIAJE persistido"},
+    {"accion": "Abrir http://127.0.0.1:8080/api/siem/acceso sin token", "resultado": "HTTP 401, evento ACCESO_DENEGADO y dirección 127.0.0.1 registrada"},
+    {"accion": "Buscar 127.0.0.1 en el tablero", "resultado": "La tabla mostró el evento IPv4 real. Los accesos por localhost habían usado IPv6 ::1"},
+    {"accion": "Verificar pantalla de usuarios después de reparar la conexión", "resultado": "Listado cargado con registros reales, en la misma sesión"},
+    {"accion": "Verificar pantalla de empresa", "resultado": "Empresa registrada cargada correctamente"},
+    {"accion": "Verificar pantalla de turnos", "resultado": "Listado de turnos cargado correctamente"},
+    {"accion": "Verificar auditoría", "resultado": "Tabla de movimientos cargada con registros reales"},
+    {"accion": "Abrir chat sin enviar mensajes", "resultado": "La carga terminó, aparecieron contactos y no se mostró error"}
+  ],
+  "validacion_critica": {
+    "fecha": "2026-12-02",
+    "hora_ecuador": "22:40:35",
+    "regla": "R7",
+    "alerta_id": 7,
+    "severidad": "CRITICA",
+    "eventos": [98, 99, 100, 101, 102, 103],
+    "contador_criticas_activas": 1,
+    "privilegio_confirmado_por_servidor": true,
+    "franja_informativa_eliminada": true,
+    "nota_guardada": "Prueba funcional autorizada; seis evidencias verificadas. Corresponde a validación controlada.",
+    "estado_final": "ABIERTA",
+    "auditoria_triaje_confirmada": true
+  },
+  "hallazgo": {
+    "cuenta_principal_postgresql": "postgres",
+    "conexion_principal_verificada": true,
+    "cuenta_dinamica": "usr_papoi123",
+    "error_original": "PostgreSQL SQLSTATE 28P01: autenticación rechazada con la credencial guardada por RTV",
+    "rol_existe": true,
+    "rol_permite_login": true,
+    "vigencia_correcta": true
+  },
+  "reparacion": {
+    "accion": "Sincronizar únicamente la contraseña del rol usr_papoi123 con la credencial ya guardada por RTV",
+    "conexion_y_consulta_usuarios_verificadas": true,
+    "credencial_app_modificada": false,
+    "registros_negocio_modificados": 0,
+    "tablas_borradas": 0,
+    "permisos_modificados": 0,
+    "reinicio_necesario": false,
+    "secretos_en_informe": false
+  }
+}

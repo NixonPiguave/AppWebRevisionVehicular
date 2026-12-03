@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:siem": "ng test --watch=false --ts-config=tsconfig.siem-tests.json --include=**/siem*.spec.ts --include=**/navigation.spec.ts"
   },
   "prettier": {
     "printWidth": 100,

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { siemAdminGuard } from './guards/siem-admin.guard';
 import { LoginComponent } from './auth/login/login';
 import { InicioComponent } from './paginas/inicio/inicio';
 import { AreasComponent } from './paginas/administracion/areas/areas';
@@ -73,6 +74,8 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardComponent },
 
       // ADMINISTRACIÓN
+      { path: 'administracion/siem', canActivate: [siemAdminGuard],
+        loadComponent: () => import('./paginas/administracion/siem/siem').then(m => m.SiemComponent) },
       { path: 'administracion/usuarios', component: UsuariosComponent },
       { path: 'administracion/roles', component: RolesComponent },
       { path: 'administracion/roles-postgres', component: RolesPostgresComponent },

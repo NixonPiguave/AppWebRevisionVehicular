@@ -25,6 +25,7 @@ export class AuthService {
         localStorage.setItem('usuario', response.usuario);
         localStorage.setItem('nombre', response.nombre);
         localStorage.setItem('usuarioId', response.usuarioId);
+        this.setAdministradorSiem(response.administradorSiem === true);
         if (response.rol) {
           localStorage.setItem('rol', response.rol);
         } else {
@@ -68,6 +69,7 @@ export class AuthService {
     localStorage.removeItem('usuarioId');
     localStorage.removeItem('rol');
     localStorage.removeItem('permisos');
+    localStorage.removeItem('administradorSiem');
   }
 
   /**
@@ -124,11 +126,21 @@ export class AuthService {
     return localStorage.getItem('rol');
   }
 
+  esAdministradorSiem(): boolean {
+    return this.isLoggedIn() && localStorage.getItem('administradorSiem') === 'true';
+  }
+
+  setAdministradorSiem(valor: boolean): void {
+    localStorage.setItem('administradorSiem', String(valor));
+  }
+
   /**
    * Comprueba si la sesión sigue activa. Si el backend devuelve 401 (sesión cerrada por admin o nuevo login),
    * el interceptor redirige a login. Usar en un intervalo para que la pantalla se cierre automáticamente al ser desconectado.
    */
   checkSession(): Observable<unknown> {
-    return this.http.get(`${this.apiUrl}/check-session`);
+    return this.http.get<{ administradorSiem: boolean }>(`${this.apiUrl}/check-session`).pipe(
+      tap(response => this.setAdministradorSiem(response.administradorSiem === true))
+    );
   }
 }

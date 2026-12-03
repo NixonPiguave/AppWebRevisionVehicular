@@ -84,6 +84,7 @@ export class InicioComponent implements OnInit, OnDestroy {
       ...group,
       items: group.items.filter(
         (item) =>
+          (!item.adminOnly || this.authService.esAdministradorSiem()) &&
           (!item.permissions.length || this.puedeVerCualquiera(...item.permissions)) &&
           (!item.parentPermission || this.puedeVer(item.parentPermission)) &&
           (!query ||
@@ -190,7 +191,7 @@ export class InicioComponent implements OnInit, OnDestroy {
     if (this.authService.getToken()) {
       this.checkSesionSubscription = timer(PRIMER_CHECK_SESION_MS, INTERVALO_CHECK_SESION_MS)
         .pipe(switchMap(() => this.authService.checkSession()))
-        .subscribe();
+        .subscribe({ next: () => this.cdr.markForCheck() });
       this.validarEstadoBaseDatos();
       this.chatInternoService.refrescarSinLeer();
       this.chatSinLeerSub = this.chatInternoService.sinLeer$.subscribe((r) => {

@@ -37,6 +37,10 @@ public class JwtFilter extends OncePerRequestFilter {
 
                 if (jwtUtil.isTokenValid(token)) {
                     Long sid = jwtUtil.extractSesionId(token);
+                    if (request.getRequestURI().startsWith(request.getContextPath() + "/api/siem") && sid == null) {
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        return;
+                    }
                     if (sid != null && !sesionUsuarioService.isSesionActiva(sid)) {
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                         response.getWriter().write("{\"error\":\"Sesión cerrada\"}");
@@ -51,6 +55,9 @@ public class JwtFilter extends OncePerRequestFilter {
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(username, null, new ArrayList<>());
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+                } else if (request.getRequestURI().startsWith(request.getContextPath() + "/api/siem")) {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
                 }
             }
 
