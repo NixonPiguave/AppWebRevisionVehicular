@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \raggedright
+
+  {\Large\bfseries Universidad Técnica Estatal de Quevedo\par}
+  \vspace{0.5em}
+  {\large Facultad de Ciencias de la Computación\par}
+  {\large Carrera de Ingeniería de Software\par}
+
+  \vspace{2em}
+  \rule{\textwidth}{0.7pt}\par
+  \vfill
+
+  {\large ISR-701 Aplicaciones Distribuidas\par}
+  \vspace{1em}
+  {\huge\bfseries Taller de diseño y documentación del API REST con OpenAPI 3\par}
+  \vspace{0.7em}
+  {\Large GA-TL-03 \textemdash{}SUM\textemdash\par}
+  \vspace{0.7em}
+  {\large PFC Revisión Técnica Vehicular\par}
+
+  \vfill
+  \rule{\textwidth}{0.7pt}\par
+  \vspace{1em}
+
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Estudiante} & Diego José Giraldo Cagua \\
+    \textbf{Docente} & Gleiston Cicerón Guerrero Ulloa, PhD \\
+    \textbf{Modalidad} & Individual \\
+    \textbf{Fecha del documento} & 4 de diciembre de 2026 \\
+  \end{tabular}
+
+  \par\vspace{1.4em}
+  \textbf{Repositorio del PFC}\par
+  \mbox{\url{https://github.com/NixonPiguave/AppWebRevisionVehicular}}\par
+
+  \par\vspace{1.4em}
+  \textbf{Repositorio del taller}\par
+  \href{https://github.com/dgiraldoc/GA-TL-03-SUM-Taller-de-dise-o-y-documentaci-n-del-API-REST-con-OpenAPI-3.git}{%
+    \resizebox{\linewidth}{!}{\nolinkurl{https://github.com/dgiraldoc/GA-TL-03-SUM-Taller-de-dise-o-y-documentaci-n-del-API-REST-con-OpenAPI-3.git}}%
+  }\par
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\section*{Decisiones de diseño}
+
+El diagrama de componentes del PFC (sección 5.6.12, pág.~45 del PDF) ubica Inspección en el componente RTV. El contrato usa sustantivos en plural. \texttt{inspecciones} identifica el recurso principal y \texttt{pruebas} agrupa los resultados asociados a cada inspección. El prefijo \texttt{/api/v1} identifica la versión del API. El UUID permite identificar cada inspección y el historial por placa se pagina con \texttt{page} y \texttt{size}. Las cinco rutas requieren Bearer JWT, acorde con el control de acceso del PFC (RF-03).
+
+El código \texttt{200} indica una consulta o actualización exitosa, o la recuperación de un recurso existente en un reintento válido. El \texttt{201} indica creación. El \texttt{400} señala una solicitud inválida, el \texttt{401} una credencial ausente, inválida o vencida, el \texttt{404} un recurso requerido inexistente, el \texttt{409} un conflicto con el estado del recurso y el \texttt{500} un fallo interno inesperado. Todos los errores usan un objeto JSON con el campo obligatorio \texttt{codigo}, por ejemplo \verb|{"codigo":"TURNO_INEXISTENTE"}|. Así el cliente puede interpretar los errores con la misma estructura en las cinco rutas.
+
+\section*{Trazabilidad con los requisitos del PFC}
+
+Las rutas de la tabla son relativas a \texttt{/api/v1}. Los requisitos constan en las páginas 13 y 14 del informe del PFC.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Método y ruta} & \textbf{Requisito funcional atendido} \\
+\midrule
+\texttt{POST /inspecciones} & RF-12. Registrar el inicio de la revisión. \\
+\texttt{GET /inspecciones} & RF-40. Consultar el historial por placa. \\
+\texttt{GET /inspecciones/\{inspeccionId\}} & RF-14. Consultar el estado registrado durante la revisión. \\
+\texttt{POST /inspecciones/\{inspeccionId\}/pruebas} & RF-16 a RF-22. Registrar resultados de pruebas. RF-23 a RF-25. Asociar y validar el equipo. \\
+\texttt{PATCH /inspecciones/\{inspeccionId\}} & RF-15. Registrar el resultado final. \\
+\bottomrule
+\end{tabularx}
+}
+
+\section*{Tabla de aportes}
+
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Estudiante} & \textbf{Aporte individual} \\
+\midrule
+Diego José Giraldo Cagua & Validó el contrato en Swagger Editor y tomó la captura con fecha y hora. Configuró el entorno de Postman y comprobó la creación de una inspección con respuesta.
+Asistió en la exportación de la colección y la comprobación de sus cinco solicitudes y treinta ejemplos de respuesta.
+\texttt{201 Created}. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Declaración de uso de inteligencia artificial}
+
+Se utilizó OpenAI Codex para contrastar el informe del PFC con el repositorio, preparar el contrato. La validación en Swagger Editor y la respuesta \texttt{201 Created} de Postman quedaron registradas en capturas.
+
+\end{document}
