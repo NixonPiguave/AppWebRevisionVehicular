@@ -1,0 +1,964 @@
+openapi: 3.0.3
+info:
+  title: API de Vehículos y Clasificación — RTV Valencia
+  version: 1.0.0
+  description: |
+    Contrato REST de la ficha del vehículo y su clasificación del sistema distribuido para el
+    Centro de Revisión Técnica Vehicular del Municipio de Valencia (CRTVMV).
+
+    Esta parte del proceso central registra los datos del vehículo que determinan cómo se revisa
+    (placa, tipo, uso, número de ejes y peso), lo clasifica automáticamente según la norma
+    NTE INEN 2656 para asignar la línea de revisión (RF-05 a RF-10) y conserva el historial de
+    cambios de uso que obliga a realizar la impronta. El inicio y el resultado de las inspecciones
+    se documentan en el contrato de Inspecciones (GA-TL-03 de Diego Giraldo).
+
+    **Autenticación.** Todas las rutas requieren un token JWT en la cabecera
+    `Authorization: Bearer <token>`, emitido por el módulo de usuarios (RF-01, `POST /api/v1/sesiones`),
+    con el rol `INSPECTOR`.
+
+    **Errores.** Todas las respuestas de error usan el esquema `Error`, cuyo campo `codigo` es
+    común a los contratos del equipo.
+
+    **Paginación.** Los listados usan los parámetros `page` (desde 1) y `size` (1 a 100) y
+    devuelven `items`, `page`, `size` y `total`.
+
+    **Idempotencia.** `POST /api/v1/vehiculos` exige la cabecera `Idempotency-Key`. Si se repite
+    una solicitud ya completada con la misma clave, se devuelve `200` con la ficha original.
+
+    Proyecto Fin de Curso — Aplicaciones Distribuidas (ISR-701), UTEQ, SPA 2026–2027.
+  contact:
+    name: Allison Mera Jumbo
+    url: https://github.com/NixonPiguave/AppWebRevisionVehicular
+servers:
+- url: http://localhost:8080
+  description: Gateway local del sistema RTV
+tags:
+- name: Vehículos
+  description: Ficha del vehículo (RF-05 a RF-09).
+- name: Clasificación
+  description: Clasificación NTE INEN 2656 e historial de uso (RF-07, RF-10).
+security:
+- bearerAuth: []
+paths:
+  /api/v1/vehiculos:
+    post:
+      tags:
+      - Vehículos
+      summary: Registrar la ficha de un vehículo
+      description: |
+        Crea la ficha del vehículo con su placa, tipo, uso, número de ejes y peso, y le
+        asigna automáticamente una categoría NTE INEN 2656 (RF-05 a RF-10). Si ya existe
+        una ficha con la misma placa en el período de revisión vigente, se rechaza con `409`.
+      operationId: crearVehiculo
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehiculoCreacion'
+            example:
+              placa: GBA-1234
+              vin: 9BWZZZ377VT004251
+              marca: Chevrolet
+              modelo: Aveo Family
+              anioFabricacion: 2019
+              tipoVehiculo: LIVIANO
+              uso: PARTICULAR
+              numeroEjes: 2
+              pesoKg: 1450
+              propietario:
+                cedula: '1205678943'
+                nombres: Carlos Andrés Vera Macías
+                correo: carlos.vera@gmail.com
+                telefono: 0991234567
+      responses:
+        '201':
+          description: Ficha creada y clasificada.
+          headers:
+            Location:
+              description: URL de la ficha creada.
+              schema:
+                type: string
+              example: /api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehiculo'
+              examples:
+                VehiculoRegistrado:
+                  $ref: '#/components/examples/VehiculoRegistrado'
+        '200':
+          description: Reintento con la misma `Idempotency-Key`; se devuelve la ficha ya creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehiculo'
+              examples:
+                VehiculoRegistrado:
+                  $ref: '#/components/examples/VehiculoRegistrado'
+        '400':
+          description: Datos inválidos (placa con formato incorrecto, campos obligatorios ausentes, peso no positivo,
+            etc.).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: La solicitud contiene datos inválidos.
+                detalles:
+                - campo: placa
+                  problema: Debe cumplir el formato ABC-1234 o ABC-123 (motocicletas AB123C).
+                - campo: pesoKg
+                  problema: Debe ser un número mayor que cero.
+                fecha: '2026-12-04T10:15:00-05:00'
+                ruta: /api/v1/vehiculos
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          description: El tipo de vehículo o el uso no existe en el catálogo del centro (RF-06, RF-07).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CATALOGO_NO_ENCONTRADO
+                mensaje: El tipo de vehículo 'FURGONETA' no existe en el catálogo del centro.
+                detalles:
+                - campo: tipoVehiculo
+                  problema: Valor fuera del catálogo.
+                fecha: '2026-12-04T10:15:00-05:00'
+                ruta: /api/v1/vehiculos
+        '409':
+          description: Ya existe una ficha para la placa en el período vigente, o el número de ejes no es compatible
+            con el tipo (RF-05, RF-08).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: PLACA_DUPLICADA
+                mensaje: Ya existe una ficha para la placa GBA-1234 en el período de revisión 2026.
+                detalles: []
+                fecha: '2026-12-04T10:15:00-05:00'
+                ruta: /api/v1/vehiculos
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    get:
+      tags:
+      - Vehículos
+      summary: Listar fichas de vehículos
+      description: Devuelve las fichas registradas de forma paginada. Permite filtrar por placa y por tipo de vehículo
+        (RF-05).
+      operationId: listarVehiculos
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - name: placa
+        in: query
+        required: false
+        description: Filtra por placa exacta.
+        schema:
+          type: string
+          example: GBA-1234
+      - name: tipoVehiculo
+        in: query
+        required: false
+        description: Filtra por código del catálogo de tipos de vehículo.
+        schema:
+          type: string
+          example: LIVIANO
+      responses:
+        '200':
+          description: Página de fichas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaVehiculos'
+              example:
+                items:
+                - id: 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+                  placa: GBA-1234
+                  vin: 9BWZZZ377VT004251
+                  marca: Chevrolet
+                  modelo: Aveo Family
+                  anioFabricacion: 2019
+                  tipoVehiculo: LIVIANO
+                  uso: PARTICULAR
+                  numeroEjes: 2
+                  pesoKg: 1450
+                  propietario:
+                    cedula: '1205678943'
+                    nombres: Carlos Andrés Vera Macías
+                    correo: carlos.vera@gmail.com
+                    telefono: 0991234567
+                  clasificacion:
+                    categoria: M1
+                    descripcion: Vehículo de pasajeros de hasta 8 asientos más el conductor
+                    lineaRevision: LINEA-LIVIANOS-1
+                    fechaClasificacion: '2026-12-04T10:15:00-05:00'
+                  requiereImpronta: false
+                  fechaRegistro: '2026-12-04T10:15:00-05:00'
+                  fechaActualizacion: '2026-12-04T10:15:00-05:00'
+                page: 1
+                size: 20
+                total: 1
+        '400':
+          description: Parámetros de paginación o filtros inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: El parámetro 'size' debe estar entre 1 y 100.
+                detalles:
+                - campo: size
+                  problema: Valor fuera de rango.
+                fecha: '2026-12-04T10:20:00-05:00'
+                ruta: /api/v1/vehiculos
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          description: La página solicitada no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: PAGINA_INEXISTENTE
+                mensaje: La página 5 no existe; el listado tiene 1 página.
+                detalles: []
+                fecha: '2026-12-04T10:20:00-05:00'
+                ruta: /api/v1/vehiculos
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/vehiculos/{vehiculoId}:
+    parameters:
+    - $ref: '#/components/parameters/VehiculoId'
+    get:
+      tags:
+      - Vehículos
+      summary: Consultar la ficha de un vehículo
+      description: Devuelve la ficha del vehículo con su clasificación NTE INEN 2656 vigente (RF-05, RF-10).
+      operationId: obtenerVehiculo
+      responses:
+        '200':
+          description: Ficha encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehiculo'
+              examples:
+                VehiculoRegistrado:
+                  $ref: '#/components/examples/VehiculoRegistrado'
+        '400':
+          $ref: '#/components/responses/IdentificadorInvalido'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/VehiculoNoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    patch:
+      tags:
+      - Vehículos
+      summary: Actualizar tipo, uso, ejes o peso de un vehículo
+      description: |
+        Modifica uno o varios de los datos que determinan la clasificación (RF-06 a RF-09).
+        Tras cada cambio se recalcula la categoría NTE INEN 2656 (RF-10). Si el uso cambia
+        respecto a la revisión anterior, la respuesta indica `requiereImpronta: true` (RF-07)
+        y el cambio queda en el registro de auditoría (RF-04).
+      operationId: actualizarVehiculo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VehiculoActualizacion'
+            example:
+              uso: COMERCIAL
+              pesoKg: 1520
+      responses:
+        '200':
+          description: Ficha actualizada y reclasificada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehiculo'
+              example:
+                id: 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+                placa: GBA-1234
+                vin: 9BWZZZ377VT004251
+                marca: Chevrolet
+                modelo: Aveo Family
+                anioFabricacion: 2019
+                tipoVehiculo: LIVIANO
+                uso: COMERCIAL
+                numeroEjes: 2
+                pesoKg: 1520
+                propietario:
+                  cedula: '1205678943'
+                  nombres: Carlos Andrés Vera Macías
+                  correo: carlos.vera@gmail.com
+                  telefono: 0991234567
+                clasificacion:
+                  categoria: M1
+                  descripcion: Vehículo de pasajeros de hasta 8 asientos más el conductor
+                  lineaRevision: LINEA-LIVIANOS-1
+                  fechaClasificacion: '2026-12-04T10:30:00-05:00'
+                requiereImpronta: true
+                fechaRegistro: '2026-12-04T10:15:00-05:00'
+                fechaActualizacion: '2026-12-04T10:30:00-05:00'
+        '400':
+          description: Datos inválidos o cuerpo vacío.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: El número de ejes debe ser un entero entre 1 y 9.
+                detalles:
+                - campo: numeroEjes
+                  problema: Valor fuera de rango.
+                fecha: '2026-12-04T10:30:00-05:00'
+                ruta: /api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/VehiculoNoEncontrado'
+        '409':
+          description: |
+            Los datos son incoherentes entre sí (ejes incompatibles con el tipo, RF-08) o el
+            peso está fuera del rango del tipo y no se envió `confirmarPesoFueraDeRango` (RF-09).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: EJES_INCOMPATIBLES
+                mensaje: Un vehículo de tipo MOTOCICLETA no puede tener 3 ejes.
+                detalles:
+                - campo: numeroEjes
+                  problema: Incompatible con el tipo de vehículo registrado.
+                fecha: '2026-12-04T10:30:00-05:00'
+                ruta: /api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/vehiculos/{vehiculoId}/clasificacion:
+    parameters:
+    - $ref: '#/components/parameters/VehiculoId'
+    get:
+      tags:
+      - Clasificación
+      summary: Consultar la clasificación INEN 2656 de un vehículo
+      description: Devuelve la categoría NTE INEN 2656 vigente, la línea de revisión asignada y los datos con los
+        que se calculó (RF-10). Si a la ficha le falta alguno de los datos necesarios, responde 409 e indica cuáles
+        faltan.
+      operationId: obtenerClasificacion
+      responses:
+        '200':
+          description: Clasificación vigente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClasificacionVehiculo'
+              example:
+                vehiculoId: 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+                placa: GBA-1234
+                categoria: M1
+                descripcion: Vehículo de pasajeros de hasta 8 asientos más el conductor
+                lineaRevision: LINEA-LIVIANOS-1
+                datosUsados:
+                  tipoVehiculo: LIVIANO
+                  uso: PARTICULAR
+                  numeroEjes: 2
+                  pesoKg: 1450
+                fechaClasificacion: '2026-12-04T10:15:00-05:00'
+        '400':
+          $ref: '#/components/responses/IdentificadorInvalido'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/VehiculoNoEncontrado'
+        '409':
+          description: La ficha no tiene todos los datos para clasificar o no corresponden a ninguna categoría (RF-10).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CLASIFICACION_INCOMPLETA
+                mensaje: 'No se puede clasificar el vehículo: falta el peso.'
+                detalles:
+                - campo: pesoKg
+                  problema: Dato obligatorio para la clasificación.
+                fecha: '2026-12-04T10:50:00-05:00'
+                ruta: /api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11/clasificacion
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/vehiculos/{vehiculoId}/historial-uso:
+    parameters:
+    - $ref: '#/components/parameters/VehiculoId'
+    get:
+      tags:
+      - Clasificación
+      summary: Consultar el historial de cambios de uso
+      description: Lista, de forma paginada y del más reciente al más antiguo, los cambios de uso o servicio del
+        vehículo e indica cuáles obligaron a realizar la impronta (RF-07, RF-04).
+      operationId: listarHistorialUso
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página del historial.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaCambiosUso'
+              example:
+                items:
+                - id: 8e1a4c3b-2f7d-4b9e-a6c5-0d3f2b1e7a94
+                  usoAnterior: PARTICULAR
+                  usoNuevo: COMERCIAL
+                  requiereImpronta: true
+                  registradoPor: mzambrano@rtvvalencia.gob.ec
+                  fecha: '2026-12-04T10:30:00-05:00'
+                page: 1
+                size: 20
+                total: 1
+        '400':
+          description: Identificador o parámetros de paginación inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+                mensaje: El parámetro 'page' debe ser un entero mayor o igual a 1.
+                detalles:
+                - campo: page
+                  problema: Valor fuera de rango.
+                fecha: '2026-12-04T10:50:00-05:00'
+                ruta: /api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11/historial-uso
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/VehiculoNoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT emitido por el módulo de autenticación (RF-01), con el rol INSPECTOR.
+  parameters:
+    VehiculoId:
+      name: vehiculoId
+      in: path
+      required: true
+      description: Identificador UUID de la ficha del vehículo.
+      schema:
+        type: string
+        format: uuid
+        example: 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clave única de la operación; se conserva en los reintentos (contrato 0.2).
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+        pattern: ^[A-Za-z0-9._-]{1,128}$
+        example: 6d243573-882e-4f8e-b858-a801391e5d91
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Número de página, empezando en 1.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        default: 1
+        example: 1
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Cantidad de elementos por página.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+        example: 20
+  schemas:
+    Propietario:
+      type: object
+      required:
+      - cedula
+      - nombres
+      - correo
+      properties:
+        cedula:
+          type: string
+          pattern: ^[0-9]{10}$
+          description: Cédula ecuatoriana de 10 dígitos.
+          example: '1205678943'
+        nombres:
+          type: string
+          minLength: 3
+          maxLength: 120
+          example: Carlos Andrés Vera Macías
+        correo:
+          type: string
+          format: email
+          example: carlos.vera@gmail.com
+        telefono:
+          type: string
+          pattern: ^0[0-9]{9}$
+          example: 0991234567
+    VehiculoCreacion:
+      type: object
+      required:
+      - placa
+      - vin
+      - tipoVehiculo
+      - uso
+      - numeroEjes
+      - pesoKg
+      - propietario
+      properties:
+        placa:
+          type: string
+          pattern: ^([A-Z]{3}-[0-9]{3,4}|[A-Z]{2}[0-9]{3}[A-Z])$
+          description: Placa ecuatoriana (ABC-1234, ABC-123 o, en motocicletas, AB123C).
+          example: GBA-1234
+        vin:
+          type: string
+          pattern: ^[A-HJ-NPR-Z0-9]{17}$
+          description: Número de identificación vehicular (17 caracteres).
+          example: 9BWZZZ377VT004251
+        marca:
+          type: string
+          maxLength: 60
+          example: Chevrolet
+        modelo:
+          type: string
+          maxLength: 60
+          example: Aveo Family
+        anioFabricacion:
+          type: integer
+          format: int32
+          minimum: 1900
+          maximum: 2100
+          example: 2019
+        tipoVehiculo:
+          type: string
+          description: Código del catálogo de tipos de vehículo del centro (RF-06).
+          example: LIVIANO
+        uso:
+          type: string
+          description: Código del catálogo de usos o servicios (RF-07).
+          example: PARTICULAR
+        numeroEjes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 9
+          description: Número de ejes (RF-08).
+          example: 2
+        pesoKg:
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+          description: Peso bruto vehicular en kilogramos (RF-09).
+          example: 1450
+        propietario:
+          $ref: '#/components/schemas/Propietario'
+    VehiculoActualizacion:
+      type: object
+      minProperties: 1
+      description: Al menos uno de los campos debe enviarse.
+      properties:
+        tipoVehiculo:
+          type: string
+          example: LIVIANO
+        uso:
+          type: string
+          example: COMERCIAL
+        numeroEjes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 9
+          example: 2
+        pesoKg:
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+          example: 1520
+        confirmarPesoFueraDeRango:
+          type: boolean
+          default: false
+          description: Confirma un peso fuera del rango esperado para el tipo de vehículo (RF-09).
+          example: false
+    Clasificacion:
+      type: object
+      required:
+      - categoria
+      - lineaRevision
+      - fechaClasificacion
+      properties:
+        categoria:
+          type: string
+          description: Categoría NTE INEN 2656.
+          example: M1
+        descripcion:
+          type: string
+          example: Vehículo de pasajeros de hasta 8 asientos más el conductor
+        lineaRevision:
+          type: string
+          example: LINEA-LIVIANOS-1
+        fechaClasificacion:
+          type: string
+          format: date-time
+          example: '2026-12-04T10:15:00-05:00'
+    Vehiculo:
+      type: object
+      required:
+      - id
+      - placa
+      - vin
+      - tipoVehiculo
+      - uso
+      - numeroEjes
+      - pesoKg
+      - propietario
+      - requiereImpronta
+      - fechaRegistro
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+        placa:
+          type: string
+          example: GBA-1234
+        vin:
+          type: string
+          example: 9BWZZZ377VT004251
+        marca:
+          type: string
+          example: Chevrolet
+        modelo:
+          type: string
+          example: Aveo Family
+        anioFabricacion:
+          type: integer
+          format: int32
+          example: 2019
+        tipoVehiculo:
+          type: string
+          example: LIVIANO
+        uso:
+          type: string
+          example: PARTICULAR
+        numeroEjes:
+          type: integer
+          format: int32
+          example: 2
+        pesoKg:
+          type: number
+          format: double
+          example: 1450
+        propietario:
+          $ref: '#/components/schemas/Propietario'
+        clasificacion:
+          allOf:
+          - $ref: '#/components/schemas/Clasificacion'
+          nullable: true
+          description: Es nula si falta algún dato para clasificar (RF-10).
+        requiereImpronta:
+          type: boolean
+          description: Verdadero si el uso cambió respecto a la revisión anterior (RF-07).
+          example: false
+        fechaRegistro:
+          type: string
+          format: date-time
+          example: '2026-12-04T10:15:00-05:00'
+        fechaActualizacion:
+          type: string
+          format: date-time
+          example: '2026-12-04T10:15:00-05:00'
+    PaginaVehiculos:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vehiculo'
+        page:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 1
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 1
+    Error:
+      type: object
+      description: Formato único de error para todos los endpoints.
+      required:
+      - codigo
+      - mensaje
+      - fecha
+      - ruta
+      properties:
+        codigo:
+          type: string
+          description: Código estable en mayúsculas, legible por programas.
+          example: SOLICITUD_INVALIDA
+        mensaje:
+          type: string
+          description: Explicación para la persona usuaria. No incluye SQL, contraseñas ni detalles internos.
+          example: La solicitud contiene datos inválidos.
+        detalles:
+          type: array
+          description: Lista de campos con problemas; vacía si el error no se refiere a un campo.
+          items:
+            type: object
+            required:
+            - campo
+            - problema
+            properties:
+              campo:
+                type: string
+                example: placa
+              problema:
+                type: string
+                example: Debe cumplir el formato ABC-1234.
+        fecha:
+          type: string
+          format: date-time
+          example: '2026-12-04T10:15:00-05:00'
+        ruta:
+          type: string
+          example: /api/v1/vehiculos
+    PaginaCambiosUso:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioUso'
+        page:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 1
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 1
+    ClasificacionVehiculo:
+      type: object
+      required:
+      - vehiculoId
+      - placa
+      - categoria
+      - lineaRevision
+      - datosUsados
+      - fechaClasificacion
+      properties:
+        vehiculoId:
+          type: string
+          format: uuid
+          example: 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+        placa:
+          type: string
+          example: GBA-1234
+        categoria:
+          type: string
+          description: Categoría NTE INEN 2656.
+          example: M1
+        descripcion:
+          type: string
+          example: Vehículo de pasajeros de hasta 8 asientos más el conductor
+        lineaRevision:
+          type: string
+          example: LINEA-LIVIANOS-1
+        datosUsados:
+          type: object
+          description: Datos de la ficha con los que se calculó la categoría.
+          required:
+          - tipoVehiculo
+          - uso
+          - numeroEjes
+          - pesoKg
+          properties:
+            tipoVehiculo:
+              type: string
+              example: LIVIANO
+            uso:
+              type: string
+              example: PARTICULAR
+            numeroEjes:
+              type: integer
+              format: int32
+              example: 2
+            pesoKg:
+              type: number
+              format: double
+              example: 1450
+        fechaClasificacion:
+          type: string
+          format: date-time
+          example: '2026-12-04T10:15:00-05:00'
+    CambioUso:
+      type: object
+      required:
+      - id
+      - usoAnterior
+      - usoNuevo
+      - requiereImpronta
+      - registradoPor
+      - fecha
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 8e1a4c3b-2f7d-4b9e-a6c5-0d3f2b1e7a94
+        usoAnterior:
+          type: string
+          example: PARTICULAR
+        usoNuevo:
+          type: string
+          example: COMERCIAL
+        requiereImpronta:
+          type: boolean
+          example: true
+        registradoPor:
+          type: string
+          format: email
+          description: Correo del inspector que registró el cambio (RF-04).
+          example: mzambrano@rtvvalencia.gob.ec
+        fecha:
+          type: string
+          format: date-time
+          example: '2026-12-04T10:30:00-05:00'
+  responses:
+    NoAutorizado:
+      description: Token ausente, inválido, expirado o sin el rol INSPECTOR.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: CREDENCIAL_INVALIDA
+            mensaje: El token de acceso es inválido o ha expirado.
+            detalles: []
+            fecha: '2026-12-04T10:15:00-05:00'
+            ruta: /api/v1/vehiculos
+    IdentificadorInvalido:
+      description: El identificador de la ruta no es un UUID válido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: IDENTIFICADOR_INVALIDO
+            mensaje: El identificador 'abc123' no es un UUID válido.
+            detalles:
+            - campo: id
+              problema: Formato UUID esperado.
+            fecha: '2026-12-04T10:25:00-05:00'
+            ruta: /api/v1/vehiculos/abc123
+    VehiculoNoEncontrado:
+      description: No existe una ficha con ese identificador.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: VEHICULO_NO_ENCONTRADO
+            mensaje: No existe una ficha con el identificador 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11.
+            detalles: []
+            fecha: '2026-12-04T10:25:00-05:00'
+            ruta: /api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+    ErrorInterno:
+      description: Error inesperado del servidor.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: ERROR_INTERNO
+            mensaje: Ocurrió un error inesperado. Intente nuevamente más tarde.
+            detalles: []
+            fecha: '2026-12-04T10:15:00-05:00'
+            ruta: /api/v1/vehiculos
+  examples:
+    VehiculoRegistrado:
+      summary: Ficha de un vehículo liviano particular
+      value:
+        id: 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11
+        placa: GBA-1234
+        vin: 9BWZZZ377VT004251
+        marca: Chevrolet
+        modelo: Aveo Family
+        anioFabricacion: 2019
+        tipoVehiculo: LIVIANO
+        uso: PARTICULAR
+        numeroEjes: 2
+        pesoKg: 1450
+        propietario:
+          cedula: '1205678943'
+          nombres: Carlos Andrés Vera Macías
+          correo: carlos.vera@gmail.com
+          telefono: 0991234567
+        clasificacion:
+          categoria: M1
+          descripcion: Vehículo de pasajeros de hasta 8 asientos más el conductor
+          lineaRevision: LINEA-LIVIANOS-1
+          fechaClasificacion: '2026-12-04T10:15:00-05:00'
+        requiereImpronta: false
+        fechaRegistro: '2026-12-04T10:15:00-05:00'
+        fechaActualizacion: '2026-12-04T10:15:00-05:00'
