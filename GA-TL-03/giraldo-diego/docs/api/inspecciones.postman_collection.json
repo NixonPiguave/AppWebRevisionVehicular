@@ -1,0 +1,1643 @@
+{
+  "info": {
+    "name": "GA-TL-03 · Inspecciones RTV",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Iniciar una inspección",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-101"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inspecciones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inspecciones"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"turnoId\": 101\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Inspección existente tras un reintento válido",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-101"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnoId\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"turnoId\": 101,\n  \"inspeccionId\": \"53247794-17ef-47c4-ae52-fd834f9c4175\",\n  \"autorizacionId\": \"a2c049d7-e752-4725-b23a-209578a8d590\",\n  \"estado\": \"INICIADA\"\n}"
+        },
+        {
+          "name": "Inspección creada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-101"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnoId\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"turnoId\": 101,\n  \"inspeccionId\": \"53247794-17ef-47c4-ae52-fd834f9c4175\",\n  \"autorizacionId\": \"a2c049d7-e752-4725-b23a-209578a8d590\",\n  \"estado\": \"INICIADA\"\n}"
+        },
+        {
+          "name": "Solicitud inválida",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-101"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnoId\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "JWT ausente, inválido o vencido",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-101"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnoId\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "Recurso requerido inexistente",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-101"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnoId\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"TURNO_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "La operación entra en conflicto con el estado del recurso",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-101"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnoId\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"TURNO_NO_HABILITADO\"\n}"
+        },
+        {
+          "name": "Error interno inesperado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-101"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnoId\": 101\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 500,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar el historial por placa",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inspecciones?placa=GBA2458&page=1&size=20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inspecciones"
+          ],
+          "query": [
+            {
+              "key": "placa",
+              "value": "GBA2458"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "size",
+              "value": "20"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Operación completada",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones?placa=GBA2458&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ],
+              "query": [
+                {
+                  "key": "placa",
+                  "value": "GBA2458"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"items\": [\n    {\n      \"turnoId\": 101,\n      \"inspeccionId\": \"53247794-17ef-47c4-ae52-fd834f9c4175\",\n      \"autorizacionId\": \"a2c049d7-e752-4725-b23a-209578a8d590\",\n      \"estado\": \"FINALIZADA\",\n      \"resultadoFinal\": \"APROBADO\"\n    }\n  ],\n  \"page\": 1,\n  \"size\": 20,\n  \"total\": 1\n}"
+        },
+        {
+          "name": "Solicitud inválida",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones?placa=GBA2458&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ],
+              "query": [
+                {
+                  "key": "placa",
+                  "value": "GBA2458"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "JWT ausente, inválido o vencido",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones?placa=GBA2458&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ],
+              "query": [
+                {
+                  "key": "placa",
+                  "value": "GBA2458"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "Recurso requerido inexistente",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones?placa=GBA2458&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ],
+              "query": [
+                {
+                  "key": "placa",
+                  "value": "GBA2458"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"VEHICULO_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "Error interno inesperado",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones?placa=GBA2458&page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones"
+              ],
+              "query": [
+                {
+                  "key": "placa",
+                  "value": "GBA2458"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "code": 500,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar el estado de una inspección",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inspecciones",
+            ":inspeccionId"
+          ],
+          "variable": [
+            {
+              "key": "inspeccionId",
+              "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Operación completada",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            }
+          },
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"turnoId\": 101,\n  \"inspeccionId\": \"53247794-17ef-47c4-ae52-fd834f9c4175\",\n  \"autorizacionId\": \"a2c049d7-e752-4725-b23a-209578a8d590\",\n  \"estado\": \"EN_REVISION\",\n  \"etapaActual\": 2\n}"
+        },
+        {
+          "name": "Solicitud inválida",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            }
+          },
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "JWT ausente, inválido o vencido",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            }
+          },
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "Recurso requerido inexistente",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            }
+          },
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"INSPECCION_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "Error interno inesperado",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            }
+          },
+          "code": 500,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Registrar el resultado de una prueba",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId/pruebas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inspecciones",
+            ":inspeccionId",
+            "pruebas"
+          ],
+          "variable": [
+            {
+              "key": "inspeccionId",
+              "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Resultado de prueba devuelto correctamente",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId/pruebas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId",
+                "pruebas"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\",\n  \"pruebaId\": \"b486ccb0-3ab8-45fc-825c-b23fc815f7b1\",\n  \"registradaEn\": \"2026-12-03T15:30:00Z\"\n}"
+        },
+        {
+          "name": "Resultado de prueba creado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId/pruebas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId",
+                "pruebas"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\",\n  \"pruebaId\": \"b486ccb0-3ab8-45fc-825c-b23fc815f7b1\",\n  \"registradaEn\": \"2026-12-03T15:30:00Z\"\n}"
+        },
+        {
+          "name": "Solicitud inválida",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId/pruebas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId",
+                "pruebas"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "JWT ausente, inválido o vencido",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId/pruebas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId",
+                "pruebas"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "Recurso requerido inexistente",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId/pruebas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId",
+                "pruebas"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"INSPECCION_O_EQUIPO_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "La operación entra en conflicto con el estado del recurso",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId/pruebas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId",
+                "pruebas"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"EQUIPO_NO_HABILITADO\"\n}"
+        },
+        {
+          "name": "Error interno inesperado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId/pruebas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId",
+                "pruebas"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"FRENOS\",\n  \"equipoId\": 14,\n  \"valor\": 68.4,\n  \"unidad\": \"%\",\n  \"resultado\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 500,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Registrar el resultado final",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "inspecciones",
+            ":inspeccionId"
+          ],
+          "variable": [
+            {
+              "key": "inspeccionId",
+              "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resultadoFinal\": \"APROBADO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Operación completada",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultadoFinal\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"turnoId\": 101,\n  \"inspeccionId\": \"53247794-17ef-47c4-ae52-fd834f9c4175\",\n  \"autorizacionId\": \"a2c049d7-e752-4725-b23a-209578a8d590\",\n  \"estado\": \"FINALIZADA\",\n  \"resultadoFinal\": \"APROBADO\"\n}"
+        },
+        {
+          "name": "Solicitud inválida",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultadoFinal\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "JWT ausente, inválido o vencido",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultadoFinal\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "Recurso requerido inexistente",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultadoFinal\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"INSPECCION_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "La operación entra en conflicto con el estado del recurso",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultadoFinal\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"RESULTADO_NO_CONFIRMABLE\"\n}"
+        },
+        {
+          "name": "Error interno inesperado",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/inspecciones/:inspeccionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inspecciones",
+                ":inspeccionId"
+              ],
+              "variable": [
+                {
+                  "key": "inspeccionId",
+                  "value": "53247794-17ef-47c4-ae52-fd834f9c4175"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultadoFinal\": \"APROBADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "code": 500,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        }
+      ]
+    }
+  ]
+}
