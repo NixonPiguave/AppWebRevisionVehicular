@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: RTV - API de usuarios, roles y auditoría
-  version: 0.1.0
+  version: 1.0.0
   description: 'Contrato de diseño del módulo de usuarios, roles y auditoría del PFC Revisión Técnica Vehicular,
     para GA-TL-03 y RF-01 a RF-04. Los ejemplos contienen datos ficticios. Las rutas /api/v1 son el diseño objetivo:
     no se afirma que estén implementadas en el backend actual. El JWT protege las consultas y la asignación de roles;
@@ -160,6 +160,142 @@ paths:
                 roles:
                 - rolId: 2
                   nombre: Inspector RTV
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/UsuarioNoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+  /api/v1/usuarios/{id}/roles:
+    put:
+      tags:
+      - Roles
+      operationId: reemplazarRolesUsuario
+      summary: Reemplazar los roles asignados a una cuenta
+      description: 'RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto
+        completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida
+        el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío.
+        La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del
+        cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado
+        se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin
+        credenciales.'
+      parameters:
+      - $ref: '#/components/parameters/UsuarioId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AsignacionRoles'
+            example:
+              rolesIds:
+              - 2
+      responses:
+        '200':
+          description: Conjunto de roles sustituido o ya coincidente; no crea una cuenta ni un rol.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RolesUsuario'
+              example:
+                usuarioId: 12
+                roles:
+                - rolId: 2
+                  nombre: Inspector RTV
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          description: La cuenta o cualquiera de los roles no existe; no se modifica la asignación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                UsuarioInexistente:
+                  value:
+                    codigo: USUARIO_INEXISTENTE
+                RolInexistente:
+                  value:
+                    codigo: ROL_INEXISTENTE
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+  /api/v1/auditoria/registros:
+    get:
+      tags:
+      - Auditoría
+      operationId: listarRegistrosAuditoria
+      summary: Consultar registros de auditoría con filtros y paginación
+      description: RF-04 y RF-03. Requiere AUDITORIA_CONSULTAR. Los registros se ordenan por fecha descendente y
+        auditoriaId descendente como desempate. desde y hasta delimitan días inclusivos en America/Guayaquil; desde
+        debe ser menor o igual a hasta. Un usuarioId inexistente devuelve 404; un usuario existente sin coincidencias
+        devuelve una página vacía con 200. No se exponen operaciones para modificar o eliminar estos registros.
+        Los detalles excluyen contraseñas y tokens completos.
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - name: usuarioId
+        in: query
+        required: false
+        description: Filtra por el usuario que realizó la acción.
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 1
+      - name: desde
+        in: query
+        required: false
+        description: Día inicial inclusive, zona America/Guayaquil.
+        schema:
+          type: string
+          format: date
+        example: '2026-12-04'
+      - name: hasta
+        in: query
+        required: false
+        description: Día final inclusive, zona America/Guayaquil.
+        schema:
+          type: string
+          format: date
+        example: '2026-12-04'
+      - name: accion
+        in: query
+        required: false
+        description: Código de acción; sin coincidencias se devuelve items vacío.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+        example: ASIGNACION_ROLES
+      responses:
+        '200':
+          description: Página del historial de acciones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaAuditoria'
+              example:
+                items:
+                - auditoriaId: 501
+                  usuarioId: 1
+                  nombreUsuario: admin.rtv
+                  fecha: '2026-12-04T15:00:00-05:00'
+                  accion: ASIGNACION_ROLES
+                  entidad: Usuario
+                  registroId: 12
+                  resultado: EXITOSO
+                  detalle: Asignación del rol Inspector RTV al usuario 12.
+                page: 1
+                size: 20
+                total: 1
         '400':
           $ref: '#/components/responses/SolicitudInvalida'
         '401':
@@ -410,8 +546,104 @@ components:
           items:
             $ref: '#/components/schemas/Rol'
           example:
-          - rolId: 2
+          - &id001
+            rolId: 2
             nombre: Inspector RTV
+    AsignacionRoles:
+      type: object
+      additionalProperties: false
+      required:
+      - rolesIds
+      properties:
+        rolesIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+          description: Conjunto completo de roles existentes que conservará la cuenta.
+          example:
+          - 2
+    RolesUsuario:
+      type: object
+      additionalProperties: false
+      required:
+      - usuarioId
+      - roles
+      properties:
+        usuarioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 12
+        roles:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Rol'
+          example:
+          - *id001
+    RegistroAuditoria:
+      type: object
+      additionalProperties: false
+      required:
+      - auditoriaId
+      - usuarioId
+      - nombreUsuario
+      - fecha
+      - accion
+      - entidad
+      - registroId
+      - resultado
+      - detalle
+      properties:
+        auditoriaId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 501
+        usuarioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1
+        nombreUsuario:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: admin.rtv
+        fecha:
+          type: string
+          format: date-time
+          example: '2026-12-04T15:00:00-05:00'
+        accion:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: ASIGNACION_ROLES
+        entidad:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Usuario
+        registroId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 12
+        resultado:
+          type: string
+          enum:
+          - EXITOSO
+          - RECHAZADO
+          example: EXITOSO
+        detalle:
+          type: string
+          maxLength: 1000
+          description: Resumen sin contraseñas ni tokens completos.
+          example: Asignación del rol Inspector RTV al usuario 12.
     Error:
       type: object
       additionalProperties: false
@@ -436,6 +668,36 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Usuario'
+        page:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 1
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total de coincidencias antes de paginar.
+          example: 1
+    PaginaAuditoria:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistroAuditoria'
         page:
           type: integer
           format: int32
