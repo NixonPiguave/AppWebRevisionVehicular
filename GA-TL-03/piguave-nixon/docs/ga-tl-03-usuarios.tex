@@ -1,0 +1,63 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{1.8ex plus .5ex minus .2ex}{.8ex plus .2ex}{\normalfont\large\bfseries}}
+\makeatother
+\setlength{\emergencystretch}{2em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ruta}[1]{\texttt{#1}}
+\begin{document}
+\begin{center}
+{\large\bfseries GA-TL-03: diseño del API REST con OpenAPI 3}\\[3pt]
+{\bfseries RTV: usuarios, roles y auditoría}\\[3pt]
+Universidad Técnica Estatal de Quevedo --- Aplicaciones Distribuidas\\
+Nixon Antonio Piguave Montaño \quad $\vert$ \quad 4 de diciembre de 2026
+\end{center}
+
+\section*{Decisiones de diseño}
+El contrato OpenAPI 3.0.3 documenta usuarios, roles y auditoría del PFC, correspondientes a RF-01 a RF-04. Sus cinco operaciones usan JSON y el prefijo \ruta{/api/v1}. Los recursos \ruta{sesiones}, \ruta{usuarios}, \ruta{roles} y \ruta{registros} son sustantivos en plural. POST crea una sesión, GET consulta y PUT sustituye el conjunto completo de roles de una cuenta. Repetir el mismo PUT conserva el mismo conjunto.
+
+Los listados reciben \ruta{page}, desde 1, y \ruta{size}, de 1 a 100 con valor predeterminado 20. Devuelven \ruta{items}, \ruta{page}, \ruta{size} y \ruta{total}; sin coincidencias, una página vacía con 200. Los usuarios se ordenan por identificador ascendente; la auditoría, por fecha e identificador descendentes. Los filtros \ruta{desde} y \ruta{hasta} incluyen ambos días en la zona America/Guayaquil.
+
+\textbf{Seguridad.} La creación de sesión recibe credenciales sin token previo. Las otras cuatro operaciones requieren Bearer JWT y el permiso correspondiente. La asignación exige administrador, valida todos los roles antes de escribir y conserva los anteriores ante un error. Los permisos actualizados se aplican desde la siguiente solicitud, incluso con un JWT anterior al cambio. La operación registra el cambio confirmado en auditoría. Las respuestas excluyen credenciales; los registros de auditoría no exponen contraseñas ni tokens completos y carecen de operaciones de edición o eliminación.
+
+\textbf{Respuestas y errores.} El código 200 indica consulta, sustitución de roles o recuperación de una sesión vigente tras autenticar las credenciales; 201 identifica una sesión nueva. El 400 corresponde a datos inválidos; 401 a credenciales o JWT inválidos; 403 a una sesión válida sin permiso; 404 a una cuenta o rol inexistente, y 500 a un fallo interno inesperado. En sesiones, el 404 se reserva para una ruta no disponible en la versión solicitada: una cuenta inexistente recibe el mismo 401 que una contraseña incorrecta. Todos los errores usan el objeto \verb|{"codigo":"SOLICITUD_INVALIDA"}|, con un código estable y sin detalles internos.
+
+\section*{Trazabilidad con los requisitos del PFC}
+Las rutas de la tabla son relativas a \ruta{/api/v1}.\par
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{5.0cm}Y@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Requisito funcional atendido} \\
+\midrule
+POST & \ruta{/sesiones} & RF-01: autenticar al personal y establecer una sesión. \\
+GET & \ruta{/usuarios} & RF-02: localizar las cuentas para administrar sus roles. RF-03: restringir la consulta por permiso. \\
+GET & \ruta{/usuarios/\{id\}} & RF-02: consultar la cuenta y sus roles actuales. RF-03: controlar el acceso. \\
+PUT & \ruta{/usuarios/\{id\}/roles} & RF-02: asignar roles existentes. RF-03: exigir permiso. RF-04: registrar el cambio. \\
+GET & \ruta{/auditoria/registros} & RF-04: consultar acciones por usuario, fecha o acción. RF-03: restringir el historial. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\section*{Tabla de aportes}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.5cm}Y@{}}
+\toprule
+\textbf{Estudiante} & \textbf{Aporte individual} \\
+\midrule
+Nixon Antonio Piguave Montaño & Preparé el contrato de usuarios, roles y auditoría con cinco operaciones, JWT, paginación, esquemas y errores comunes; lo revisé en Swagger Editor. Organicé, importé y exporté la colección y el entorno de Postman con ejemplos coincidentes, tomé las capturas del contrato y de la colección, y preparé la trazabilidad de RF-01 a RF-04 y el documento LaTeX con su PDF. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Declaración de uso de inteligencia artificial}
+Se utilizó Codex para preparar el borrador del contrato y para estructurar el codigo en latex
+\end{document}
