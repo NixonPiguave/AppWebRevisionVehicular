@@ -1,0 +1,2010 @@
+{
+  "info": {
+    "_postman_id": "5b0e2f7a-3c1d-4e8b-9a6f-7c2d9e4f1a03",
+    "name": "RTV Valencia — API de Vehículos y Clasificación v1 (GA-TL-03, Allison Mera)",
+    "description": "Contrato REST de la ficha del vehículo y su clasificación del sistema distribuido para el\nCentro de Revisión Técnica Vehicular del Municipio de Valencia (CRTVMV).\n\nEsta parte del proceso central registra los datos del vehículo que determinan cómo se revisa\n(placa, tipo, uso, número de ejes y peso), lo clasifica automáticamente según la norma\nNTE INEN 2656 para asignar la línea de revisión (RF-05 a RF-10) y conserva el historial de\ncambios de uso que obliga a realizar la impronta. El inicio y el resultado de las inspecciones\nse documentan en el contrato de Inspecciones (GA-TL-03 de Diego Giraldo).\n\n**Autenticación.** Todas las rutas requieren un token JWT en la cabecera\n`Authorization: Bearer <token>`, emitido por el módulo de usuarios (RF-01, `POST /api/v1/sesiones`),\ncon el rol `INSPECTOR`.\n\n**Errores.** Todas las respuestas de error usan el esquema `Error`, cuyo campo `codigo` es\ncomún a los contratos del equipo.\n\n**Paginación.** Los listados usan los parámetros `page` (desde 1) y `size` (1 a 100) y\ndevuelven `items`, `page`, `size` y `total`.\n\n**Idempotencia.** `POST /api/v1/vehiculos` exige la cabecera `Idempotency-Key`. Si se repite\nuna solicitud ya completada con la misma clave, se devuelve `200` con la ficha original.\n\nProyecto Fin de Curso — Aplicaciones Distribuidas (ISR-701), UTEQ, SPA 2026–2027.\n\nVariables de entorno requeridas: `baseUrl` y `token` (entorno \"RTV Vehículos - Local\").",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Vehículos",
+      "description": "Ficha del vehículo (RF-05 a RF-09).",
+      "item": [
+        {
+          "name": "1. Registrar ficha de vehículo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "6d243573-882e-4f8e-b858-a801391e5d91",
+                "description": "Clave única de la operación; se conserva en los reintentos (contrato 0.2)."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vehiculos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vehiculos"
+              ]
+            },
+            "description": "Crea la ficha del vehículo con su placa, tipo, uso, número de ejes y peso, y le\nasigna automáticamente una categoría NTE INEN 2656 (RF-05 a RF-10). Si ya existe\nuna ficha con la misma placa en el período de revisión vigente, se rechaza con `409`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created — Ficha creada y clasificada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6d243573-882e-4f8e-b858-a801391e5d91",
+                    "description": "Clave única de la operación; se conserva en los reintentos (contrato 0.2)."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11"
+                }
+              ],
+              "body": "{\n  \"id\": \"3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\",\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  },\n  \"clasificacion\": {\n    \"categoria\": \"M1\",\n    \"descripcion\": \"Vehículo de pasajeros de hasta 8 asientos más el conductor\",\n    \"lineaRevision\": \"LINEA-LIVIANOS-1\",\n    \"fechaClasificacion\": \"2026-12-04T10:15:00-05:00\"\n  },\n  \"requiereImpronta\": false,\n  \"fechaRegistro\": \"2026-12-04T10:15:00-05:00\",\n  \"fechaActualizacion\": \"2026-12-04T10:15:00-05:00\"\n}"
+            },
+            {
+              "name": "200 OK — Reintento con la misma `Idempotency-Key`",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6d243573-882e-4f8e-b858-a801391e5d91",
+                    "description": "Clave única de la operación; se conserva en los reintentos (contrato 0.2)."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\",\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  },\n  \"clasificacion\": {\n    \"categoria\": \"M1\",\n    \"descripcion\": \"Vehículo de pasajeros de hasta 8 asientos más el conductor\",\n    \"lineaRevision\": \"LINEA-LIVIANOS-1\",\n    \"fechaClasificacion\": \"2026-12-04T10:15:00-05:00\"\n  },\n  \"requiereImpronta\": false,\n  \"fechaRegistro\": \"2026-12-04T10:15:00-05:00\",\n  \"fechaActualizacion\": \"2026-12-04T10:15:00-05:00\"\n}"
+            },
+            {
+              "name": "400 Bad Request — SOLICITUD_INVALIDA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6d243573-882e-4f8e-b858-a801391e5d91",
+                    "description": "Clave única de la operación; se conserva en los reintentos (contrato 0.2)."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos.\",\n  \"detalles\": [\n    {\n      \"campo\": \"placa\",\n      \"problema\": \"Debe cumplir el formato ABC-1234 o ABC-123 (motocicletas AB123C).\"\n    },\n    {\n      \"campo\": \"pesoKg\",\n      \"problema\": \"Debe ser un número mayor que cero.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "401 Unauthorized — CREDENCIAL_INVALIDA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6d243573-882e-4f8e-b858-a801391e5d91",
+                    "description": "Clave única de la operación; se conserva en los reintentos (contrato 0.2)."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\",\n  \"mensaje\": \"El token de acceso es inválido o ha expirado.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "404 Not Found — CATALOGO_NO_ENCONTRADO",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6d243573-882e-4f8e-b858-a801391e5d91",
+                    "description": "Clave única de la operación; se conserva en los reintentos (contrato 0.2)."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CATALOGO_NO_ENCONTRADO\",\n  \"mensaje\": \"El tipo de vehículo 'FURGONETA' no existe en el catálogo del centro.\",\n  \"detalles\": [\n    {\n      \"campo\": \"tipoVehiculo\",\n      \"problema\": \"Valor fuera del catálogo.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "409 Conflict — PLACA_DUPLICADA",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6d243573-882e-4f8e-b858-a801391e5d91",
+                    "description": "Clave única de la operación; se conserva en los reintentos (contrato 0.2)."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"PLACA_DUPLICADA\",\n  \"mensaje\": \"Ya existe una ficha para la placa GBA-1234 en el período de revisión 2026.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "500 Internal Server Error — ERROR_INTERNO",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "6d243573-882e-4f8e-b858-a801391e5d91",
+                    "description": "Clave única de la operación; se conserva en los reintentos (contrato 0.2)."
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "2. Listar fichas de vehículos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vehiculos?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vehiculos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página, empezando en 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Cantidad de elementos por página.",
+                  "disabled": false
+                },
+                {
+                  "key": "placa",
+                  "value": "GBA-1234",
+                  "description": "Filtra por placa exacta.",
+                  "disabled": true
+                },
+                {
+                  "key": "tipoVehiculo",
+                  "value": "LIVIANO",
+                  "description": "Filtra por código del catálogo de tipos de vehículo.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Devuelve las fichas registradas de forma paginada. Permite filtrar por placa y por tipo de vehículo (RF-05)."
+          },
+          "response": [
+            {
+              "name": "200 OK — Página de fichas",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "placa",
+                      "value": "GBA-1234",
+                      "description": "Filtra por placa exacta.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "tipoVehiculo",
+                      "value": "LIVIANO",
+                      "description": "Filtra por código del catálogo de tipos de vehículo.",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\",\n      \"placa\": \"GBA-1234\",\n      \"vin\": \"9BWZZZ377VT004251\",\n      \"marca\": \"Chevrolet\",\n      \"modelo\": \"Aveo Family\",\n      \"anioFabricacion\": 2019,\n      \"tipoVehiculo\": \"LIVIANO\",\n      \"uso\": \"PARTICULAR\",\n      \"numeroEjes\": 2,\n      \"pesoKg\": 1450,\n      \"propietario\": {\n        \"cedula\": \"1205678943\",\n        \"nombres\": \"Carlos Andrés Vera Macías\",\n        \"correo\": \"carlos.vera@gmail.com\",\n        \"telefono\": \"0991234567\"\n      },\n      \"clasificacion\": {\n        \"categoria\": \"M1\",\n        \"descripcion\": \"Vehículo de pasajeros de hasta 8 asientos más el conductor\",\n        \"lineaRevision\": \"LINEA-LIVIANOS-1\",\n        \"fechaClasificacion\": \"2026-12-04T10:15:00-05:00\"\n      },\n      \"requiereImpronta\": false,\n      \"fechaRegistro\": \"2026-12-04T10:15:00-05:00\",\n      \"fechaActualizacion\": \"2026-12-04T10:15:00-05:00\"\n    }\n  ],\n  \"page\": 1,\n  \"size\": 20,\n  \"total\": 1\n}"
+            },
+            {
+              "name": "400 Bad Request — SOLICITUD_INVALIDA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "placa",
+                      "value": "GBA-1234",
+                      "description": "Filtra por placa exacta.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "tipoVehiculo",
+                      "value": "LIVIANO",
+                      "description": "Filtra por código del catálogo de tipos de vehículo.",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"El parámetro 'size' debe estar entre 1 y 100.\",\n  \"detalles\": [\n    {\n      \"campo\": \"size\",\n      \"problema\": \"Valor fuera de rango.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:20:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "401 Unauthorized — CREDENCIAL_INVALIDA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "placa",
+                      "value": "GBA-1234",
+                      "description": "Filtra por placa exacta.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "tipoVehiculo",
+                      "value": "LIVIANO",
+                      "description": "Filtra por código del catálogo de tipos de vehículo.",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\",\n  \"mensaje\": \"El token de acceso es inválido o ha expirado.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "404 Not Found — PAGINA_INEXISTENTE",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "placa",
+                      "value": "GBA-1234",
+                      "description": "Filtra por placa exacta.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "tipoVehiculo",
+                      "value": "LIVIANO",
+                      "description": "Filtra por código del catálogo de tipos de vehículo.",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"PAGINA_INEXISTENTE\",\n  \"mensaje\": \"La página 5 no existe; el listado tiene 1 página.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:20:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "500 Internal Server Error — ERROR_INTERNO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "placa",
+                      "value": "GBA-1234",
+                      "description": "Filtra por placa exacta.",
+                      "disabled": true
+                    },
+                    {
+                      "key": "tipoVehiculo",
+                      "value": "LIVIANO",
+                      "description": "Filtra por código del catálogo de tipos de vehículo.",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "3. Consultar ficha de vehículo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vehiculos",
+                ":vehiculoId"
+              ],
+              "variable": [
+                {
+                  "key": "vehiculoId",
+                  "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                  "description": "Identificador UUID de la ficha del vehículo."
+                }
+              ]
+            },
+            "description": "Devuelve la ficha del vehículo con su clasificación NTE INEN 2656 vigente (RF-05, RF-10)."
+          },
+          "response": [
+            {
+              "name": "200 OK — Ficha encontrada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\",\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"PARTICULAR\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1450,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  },\n  \"clasificacion\": {\n    \"categoria\": \"M1\",\n    \"descripcion\": \"Vehículo de pasajeros de hasta 8 asientos más el conductor\",\n    \"lineaRevision\": \"LINEA-LIVIANOS-1\",\n    \"fechaClasificacion\": \"2026-12-04T10:15:00-05:00\"\n  },\n  \"requiereImpronta\": false,\n  \"fechaRegistro\": \"2026-12-04T10:15:00-05:00\",\n  \"fechaActualizacion\": \"2026-12-04T10:15:00-05:00\"\n}"
+            },
+            {
+              "name": "400 Bad Request — IDENTIFICADOR_INVALIDO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"IDENTIFICADOR_INVALIDO\",\n  \"mensaje\": \"El identificador 'abc123' no es un UUID válido.\",\n  \"detalles\": [\n    {\n      \"campo\": \"id\",\n      \"problema\": \"Formato UUID esperado.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:25:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/abc123\"\n}"
+            },
+            {
+              "name": "401 Unauthorized — CREDENCIAL_INVALIDA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\",\n  \"mensaje\": \"El token de acceso es inválido o ha expirado.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "404 Not Found — VEHICULO_NO_ENCONTRADO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"VEHICULO_NO_ENCONTRADO\",\n  \"mensaje\": \"No existe una ficha con el identificador 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:25:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\"\n}"
+            },
+            {
+              "name": "500 Internal Server Error — ERROR_INTERNO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "4. Actualizar ficha de vehículo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vehiculos",
+                ":vehiculoId"
+              ],
+              "variable": [
+                {
+                  "key": "vehiculoId",
+                  "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                  "description": "Identificador UUID de la ficha del vehículo."
+                }
+              ]
+            },
+            "description": "Modifica uno o varios de los datos que determinan la clasificación (RF-06 a RF-09).\nTras cada cambio se recalcula la categoría NTE INEN 2656 (RF-10). Si el uso cambia\nrespecto a la revisión anterior, la respuesta indica `requiereImpronta: true` (RF-07)\ny el cambio queda en el registro de auditoría (RF-04).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uso\": \"COMERCIAL\",\n  \"pesoKg\": 1520\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Ficha actualizada y reclasificada",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uso\": \"COMERCIAL\",\n  \"pesoKg\": 1520\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"id\": \"3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\",\n  \"placa\": \"GBA-1234\",\n  \"vin\": \"9BWZZZ377VT004251\",\n  \"marca\": \"Chevrolet\",\n  \"modelo\": \"Aveo Family\",\n  \"anioFabricacion\": 2019,\n  \"tipoVehiculo\": \"LIVIANO\",\n  \"uso\": \"COMERCIAL\",\n  \"numeroEjes\": 2,\n  \"pesoKg\": 1520,\n  \"propietario\": {\n    \"cedula\": \"1205678943\",\n    \"nombres\": \"Carlos Andrés Vera Macías\",\n    \"correo\": \"carlos.vera@gmail.com\",\n    \"telefono\": \"0991234567\"\n  },\n  \"clasificacion\": {\n    \"categoria\": \"M1\",\n    \"descripcion\": \"Vehículo de pasajeros de hasta 8 asientos más el conductor\",\n    \"lineaRevision\": \"LINEA-LIVIANOS-1\",\n    \"fechaClasificacion\": \"2026-12-04T10:30:00-05:00\"\n  },\n  \"requiereImpronta\": true,\n  \"fechaRegistro\": \"2026-12-04T10:15:00-05:00\",\n  \"fechaActualizacion\": \"2026-12-04T10:30:00-05:00\"\n}"
+            },
+            {
+              "name": "400 Bad Request — SOLICITUD_INVALIDA",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uso\": \"COMERCIAL\",\n  \"pesoKg\": 1520\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"El número de ejes debe ser un entero entre 1 y 9.\",\n  \"detalles\": [\n    {\n      \"campo\": \"numeroEjes\",\n      \"problema\": \"Valor fuera de rango.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:30:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\"\n}"
+            },
+            {
+              "name": "401 Unauthorized — CREDENCIAL_INVALIDA",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uso\": \"COMERCIAL\",\n  \"pesoKg\": 1520\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\",\n  \"mensaje\": \"El token de acceso es inválido o ha expirado.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "404 Not Found — VEHICULO_NO_ENCONTRADO",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uso\": \"COMERCIAL\",\n  \"pesoKg\": 1520\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"VEHICULO_NO_ENCONTRADO\",\n  \"mensaje\": \"No existe una ficha con el identificador 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:25:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\"\n}"
+            },
+            {
+              "name": "409 Conflict — EJES_INCOMPATIBLES",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uso\": \"COMERCIAL\",\n  \"pesoKg\": 1520\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"EJES_INCOMPATIBLES\",\n  \"mensaje\": \"Un vehículo de tipo MOTOCICLETA no puede tener 3 ejes.\",\n  \"detalles\": [\n    {\n      \"campo\": \"numeroEjes\",\n      \"problema\": \"Incompatible con el tipo de vehículo registrado.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:30:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\"\n}"
+            },
+            {
+              "name": "500 Internal Server Error — ERROR_INTERNO",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uso\": \"COMERCIAL\",\n  \"pesoKg\": 1520\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clasificación",
+      "description": "Clasificación NTE INEN 2656 e historial de uso (RF-07, RF-10).",
+      "item": [
+        {
+          "name": "5. Consultar clasificación INEN 2656",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/clasificacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vehiculos",
+                ":vehiculoId",
+                "clasificacion"
+              ],
+              "variable": [
+                {
+                  "key": "vehiculoId",
+                  "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                  "description": "Identificador UUID de la ficha del vehículo."
+                }
+              ]
+            },
+            "description": "Devuelve la categoría NTE INEN 2656 vigente, la línea de revisión asignada y los datos con los que se calculó (RF-10). Si a la ficha le falta alguno de los datos necesarios, responde 409 e indica cuáles faltan."
+          },
+          "response": [
+            {
+              "name": "200 OK — Clasificación vigente",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/clasificacion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "clasificacion"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"vehiculoId\": \"3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\",\n  \"placa\": \"GBA-1234\",\n  \"categoria\": \"M1\",\n  \"descripcion\": \"Vehículo de pasajeros de hasta 8 asientos más el conductor\",\n  \"lineaRevision\": \"LINEA-LIVIANOS-1\",\n  \"datosUsados\": {\n    \"tipoVehiculo\": \"LIVIANO\",\n    \"uso\": \"PARTICULAR\",\n    \"numeroEjes\": 2,\n    \"pesoKg\": 1450\n  },\n  \"fechaClasificacion\": \"2026-12-04T10:15:00-05:00\"\n}"
+            },
+            {
+              "name": "400 Bad Request — IDENTIFICADOR_INVALIDO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/clasificacion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "clasificacion"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"IDENTIFICADOR_INVALIDO\",\n  \"mensaje\": \"El identificador 'abc123' no es un UUID válido.\",\n  \"detalles\": [\n    {\n      \"campo\": \"id\",\n      \"problema\": \"Formato UUID esperado.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:25:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/abc123\"\n}"
+            },
+            {
+              "name": "401 Unauthorized — CREDENCIAL_INVALIDA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/clasificacion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "clasificacion"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\",\n  \"mensaje\": \"El token de acceso es inválido o ha expirado.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "404 Not Found — VEHICULO_NO_ENCONTRADO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/clasificacion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "clasificacion"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"VEHICULO_NO_ENCONTRADO\",\n  \"mensaje\": \"No existe una ficha con el identificador 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:25:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\"\n}"
+            },
+            {
+              "name": "409 Conflict — CLASIFICACION_INCOMPLETA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/clasificacion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "clasificacion"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CLASIFICACION_INCOMPLETA\",\n  \"mensaje\": \"No se puede clasificar el vehículo: falta el peso.\",\n  \"detalles\": [\n    {\n      \"campo\": \"pesoKg\",\n      \"problema\": \"Dato obligatorio para la clasificación.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:50:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11/clasificacion\"\n}"
+            },
+            {
+              "name": "500 Internal Server Error — ERROR_INTERNO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/clasificacion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "clasificacion"
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "6. Consultar historial de uso",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/historial-uso?page=1&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "vehiculos",
+                ":vehiculoId",
+                "historial-uso"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página, empezando en 1.",
+                  "disabled": false
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Cantidad de elementos por página.",
+                  "disabled": false
+                }
+              ],
+              "variable": [
+                {
+                  "key": "vehiculoId",
+                  "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                  "description": "Identificador UUID de la ficha del vehículo."
+                }
+              ]
+            },
+            "description": "Lista, de forma paginada y del más reciente al más antiguo, los cambios de uso o servicio del vehículo e indica cuáles obligaron a realizar la impronta (RF-07, RF-04)."
+          },
+          "response": [
+            {
+              "name": "200 OK — Página del historial",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/historial-uso?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "historial-uso"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"items\": [\n    {\n      \"id\": \"8e1a4c3b-2f7d-4b9e-a6c5-0d3f2b1e7a94\",\n      \"usoAnterior\": \"PARTICULAR\",\n      \"usoNuevo\": \"COMERCIAL\",\n      \"requiereImpronta\": true,\n      \"registradoPor\": \"mzambrano@rtvvalencia.gob.ec\",\n      \"fecha\": \"2026-12-04T10:30:00-05:00\"\n    }\n  ],\n  \"page\": 1,\n  \"size\": 20,\n  \"total\": 1\n}"
+            },
+            {
+              "name": "400 Bad Request — SOLICITUD_INVALIDA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/historial-uso?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "historial-uso"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"El parámetro 'page' debe ser un entero mayor o igual a 1.\",\n  \"detalles\": [\n    {\n      \"campo\": \"page\",\n      \"problema\": \"Valor fuera de rango.\"\n    }\n  ],\n  \"fecha\": \"2026-12-04T10:50:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11/historial-uso\"\n}"
+            },
+            {
+              "name": "401 Unauthorized — CREDENCIAL_INVALIDA",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/historial-uso?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "historial-uso"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\",\n  \"mensaje\": \"El token de acceso es inválido o ha expirado.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            },
+            {
+              "name": "404 Not Found — VEHICULO_NO_ENCONTRADO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/historial-uso?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "historial-uso"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"VEHICULO_NO_ENCONTRADO\",\n  \"mensaje\": \"No existe una ficha con el identificador 3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:25:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos/3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11\"\n}"
+            },
+            {
+              "name": "500 Internal Server Error — ERROR_INTERNO",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/vehiculos/:vehiculoId/historial-uso?page=1&size=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "vehiculos",
+                    ":vehiculoId",
+                    "historial-uso"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página, empezando en 1.",
+                      "disabled": false
+                    },
+                    {
+                      "key": "size",
+                      "value": "20",
+                      "description": "Cantidad de elementos por página.",
+                      "disabled": false
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "vehiculoId",
+                      "value": "3f6c1e2a-8b4d-4f1a-9c7e-2d5b8a6f0e11",
+                      "description": "Identificador UUID de la ficha del vehículo."
+                    }
+                  ]
+                }
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado. Intente nuevamente más tarde.\",\n  \"detalles\": [],\n  \"fecha\": \"2026-12-04T10:15:00-05:00\",\n  \"ruta\": \"/api/v1/vehiculos\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
