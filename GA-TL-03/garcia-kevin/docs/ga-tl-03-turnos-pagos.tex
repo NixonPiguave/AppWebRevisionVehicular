@@ -1,0 +1,67 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=22mm]{geometry}
+\usepackage{booktabs,tabularx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+{\Large\bfseries GA-TL-03 --- SUM\par}
+{\large API REST de Turnos y Pagos\par}
+Aplicaciones Distribuidas · Proyecto RTV · Kevin Leonel García Bazurto
+
+\section*{Decisiones de diseño}
+Las rutas públicas usan sustantivos en plural y el prefijo \texttt{/api/v1}.
+Los identificadores de turno y pago son enteros positivos y la autorización
+usa un UUID. El listado admite \texttt{page}, \texttt{size} y filtro por vehículo.
+Devuelve una página vacía cuando el filtro válido no encuentra turnos.
+Los importes se expresan en centavos de USD para evitar redondeos.
+
+\texttt{GET} consulta y devuelve 200. \texttt{POST} devuelve 201 al crear y 200
+al recuperar un registro mediante una repetición válida. Se documentan 400
+por entrada inválida, 401 por credencial inválida o ausente, 404 por un
+recurso inexistente, 409 por conflicto y 500 por fallo inesperado.
+El formato común conserva el campo \texttt{codigo} de E1. Las rutas públicas
+exigen JWT. La autorización mantiene la ruta y credencial interna de la
+versión 0.2, el cuerpo vacío y \texttt{Idempotency-Key}. Comprueba el estado
+del pago sin cobrar ni registrar un pago nuevo.
+
+\section*{Trazabilidad}
+Las rutas públicas son propuestas para el taller. El contrato 0.2 de E1
+respalda directamente la autorización. RF-12 se vincula con ese flujo como
+antecedente del inicio de la inspección. Los códigos propios de negocio
+para turnos y pagos quedan por confirmar.
+
+\begin{tabularx}{\linewidth}{@{}p{.51\linewidth}X@{}}
+\toprule
+\textbf{Operación} & \textbf{Necesidad del PFC} \\
+\midrule
+\texttt{POST /api/v1/turnos} & Registrar el turno del vehículo. \\
+\texttt{GET /api/v1/turnos} & Localizar turnos por vehículo. \\
+\texttt{GET /api/v1/turnos/\{turnoId\}} & Consultar el estado de un turno. \\
+\texttt{POST /turnos/\{turnoId\}/}\allowbreak\texttt{autorizaciones-inspeccion} & Verificar turno y pago para autorizar el inicio. E1, contrato 0.2 y vínculo con RF-12. \\
+\texttt{POST /api/v1/pagos} & Registrar un pago confirmado para el turno. \\
+\texttt{GET /api/v1/pagos/\{pagoId\}} & Consultar el registro de un pago. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Aportes}
+\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}X@{}}
+\toprule
+\textbf{Integrante} & \textbf{API asignada} \\
+\midrule
+Allison Mera Jumbo & Vehículos y clasificación. \\
+Diego Giraldo & Inspecciones. \\
+Kevin García & Turnos y Pagos. Contrato, colección, entorno e informe. \\
+Nixon Piguave & Usuarios, roles y auditoría. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Uso de inteligencia artificial}
+Usé ChatGPT (Codex) SOL 6.1 para ayudarme a
+preparar borradores de OpenAPI en los cuales puedo empezar a trabajar, y a hacerme el codigo LaTeX, y comprobar si los ejemplos son adecuados.\par
+{\small\textbf{Referencias}\par
+[1] \href{https://github.com/NixonPiguave/TA-PFC-E1-PFC-Entrega-1/blob/f675258e151c9458494707b4ae239afb9131636a/docs/contratos/contrato-inspecciones-turnos-pagos.md}{RTV, Contrato REST de autorización, versión 0.2}, 2026.\par
+[2] \href{https://doi.org/10.17487/RFC9110}{RFC 9110, \emph{HTTP Semantics}}, 2022. DOI: 10.17487/RFC9110.\par}
+\end{document}
