@@ -1,0 +1,572 @@
+openapi: "3.0.3"
+info:
+  title: "API de Inspecciones de Revisión Técnica Vehicular"
+  version: "1.0.0"
+  description: "Contrato de diseño GA-TL-03 del componente RTV del PFC. La prueba E2 expone el inicio de inspección. Las demás operaciones amplían el diseño del microservicio."
+servers:
+  -
+    url: "http://localhost:8080"
+    description: "Gateway local de la prueba E2"
+security:
+  -
+    bearerJwt: []
+paths:
+  "/api/v1/inspecciones":
+    post:
+      operationId: "iniciarInspeccion"
+      summary: "Iniciar una inspección"
+      description: "RF-12 y CU-12. El inicio depende del turno habilitado, el pago registrado, la pertenencia validada y la disponibilidad y calibración de los equipos. La prueba E2 implementa el inicio con autorización de Turnos y Pagos. Repetir la misma clave con el mismo turno recupera la inspección."
+      parameters:
+        -
+          name: "Idempotency-Key"
+          in: "header"
+          required: true
+          schema:
+            type: "string"
+            pattern: "^[A-Za-z0-9._-]{1,128}$"
+          example: "demo-101"
+      responses:
+        "200":
+          description: "Inspección existente tras un reintento válido"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Inspeccion"
+              example:
+                turnoId: 101
+                inspeccionId: "53247794-17ef-47c4-ae52-fd834f9c4175"
+                autorizacionId: "a2c049d7-e752-4725-b23a-209578a8d590"
+                estado: "INICIADA"
+        "201":
+          description: "Inspección creada"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Inspeccion"
+              example:
+                turnoId: 101
+                inspeccionId: "53247794-17ef-47c4-ae52-fd834f9c4175"
+                autorizacionId: "a2c049d7-e752-4725-b23a-209578a8d590"
+                estado: "INICIADA"
+        "400":
+          description: "Solicitud inválida"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "SOLICITUD_INVALIDA"
+        "401":
+          description: "JWT ausente, inválido o vencido"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "CREDENCIAL_INVALIDA"
+        "404":
+          description: "Recurso requerido inexistente"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "TURNO_INEXISTENTE"
+        "409":
+          description: "La operación entra en conflicto con el estado del recurso"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "TURNO_NO_HABILITADO"
+        "500":
+          description: "Error interno inesperado"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "ERROR_INTERNO"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/Inicio"
+            example:
+              turnoId: 101
+    get:
+      operationId: "listarInspecciones"
+      summary: "Consultar el historial por placa"
+      description: "RF-40. Retorna una página vacía si la placa corresponde a un vehículo registrado sin revisiones."
+      parameters:
+        -
+          name: "placa"
+          in: "query"
+          required: true
+          schema:
+            type: "string"
+            pattern: "^[A-Z]{3}[0-9]{3,4}$"
+          example: "GBA2458"
+        -
+          name: "page"
+          in: "query"
+          required: false
+          schema:
+            type: "integer"
+            minimum: 1
+            default: 1
+          example: 1
+        -
+          name: "size"
+          in: "query"
+          required: false
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 100
+            default: 20
+          example: 20
+      responses:
+        "200":
+          description: "Operación completada"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/PaginaInspecciones"
+              example:
+                items:
+                  -
+                    turnoId: 101
+                    inspeccionId: "53247794-17ef-47c4-ae52-fd834f9c4175"
+                    autorizacionId: "a2c049d7-e752-4725-b23a-209578a8d590"
+                    estado: "FINALIZADA"
+                    resultadoFinal: "APROBADO"
+                page: 1
+                size: 20
+                total: 1
+        "400":
+          description: "Solicitud inválida"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "SOLICITUD_INVALIDA"
+        "401":
+          description: "JWT ausente, inválido o vencido"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "CREDENCIAL_INVALIDA"
+        "404":
+          description: "Recurso requerido inexistente"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "VEHICULO_INEXISTENTE"
+        "500":
+          description: "Error interno inesperado"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "ERROR_INTERNO"
+  "/api/v1/inspecciones/{inspeccionId}":
+    get:
+      operationId: "consultarInspeccion"
+      summary: "Consultar el estado de una inspección"
+      description: "RF-14. Devuelve el estado registrado y la etapa actual cuando corresponde."
+      parameters:
+        -
+          name: "inspeccionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+          example: "53247794-17ef-47c4-ae52-fd834f9c4175"
+      responses:
+        "200":
+          description: "Operación completada"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Inspeccion"
+              example:
+                turnoId: 101
+                inspeccionId: "53247794-17ef-47c4-ae52-fd834f9c4175"
+                autorizacionId: "a2c049d7-e752-4725-b23a-209578a8d590"
+                estado: "EN_REVISION"
+                etapaActual: 2
+        "400":
+          description: "Solicitud inválida"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "SOLICITUD_INVALIDA"
+        "401":
+          description: "JWT ausente, inválido o vencido"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "CREDENCIAL_INVALIDA"
+        "404":
+          description: "Recurso requerido inexistente"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "INSPECCION_INEXISTENTE"
+        "500":
+          description: "Error interno inesperado"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "ERROR_INTERNO"
+    patch:
+      operationId: "registrarResultadoFinal"
+      summary: "Registrar el resultado final"
+      description: "RF-15 y CU-15. Confirma el resultado derivado de las pruebas registradas. La inspección debe contar con los resultados requeridos y el valor enviado debe coincidir con el dictamen de la revisión."
+      parameters:
+        -
+          name: "inspeccionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+          example: "53247794-17ef-47c4-ae52-fd834f9c4175"
+      responses:
+        "200":
+          description: "Operación completada"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Inspeccion"
+              example:
+                turnoId: 101
+                inspeccionId: "53247794-17ef-47c4-ae52-fd834f9c4175"
+                autorizacionId: "a2c049d7-e752-4725-b23a-209578a8d590"
+                estado: "FINALIZADA"
+                resultadoFinal: "APROBADO"
+        "400":
+          description: "Solicitud inválida"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "SOLICITUD_INVALIDA"
+        "401":
+          description: "JWT ausente, inválido o vencido"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "CREDENCIAL_INVALIDA"
+        "404":
+          description: "Recurso requerido inexistente"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "INSPECCION_INEXISTENTE"
+        "409":
+          description: "La operación entra en conflicto con el estado del recurso"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "RESULTADO_NO_CONFIRMABLE"
+        "500":
+          description: "Error interno inesperado"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "ERROR_INTERNO"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/ResultadoFinal"
+            example:
+              resultadoFinal: "APROBADO"
+  "/api/v1/inspecciones/{inspeccionId}/pruebas":
+    post:
+      operationId: "registrarPrueba"
+      summary: "Registrar el resultado de una prueba"
+      description: "RF-16 a RF-25. Asocia el resultado con el equipo que lo produjo y comprueba su estado operativo y calibración."
+      parameters:
+        -
+          name: "inspeccionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            format: "uuid"
+          example: "53247794-17ef-47c4-ae52-fd834f9c4175"
+      responses:
+        "200":
+          description: "Resultado de prueba devuelto correctamente"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Prueba"
+              example:
+                tipo: "FRENOS"
+                equipoId: 14
+                valor: 68.4
+                unidad: "%"
+                resultado: "APROBADO"
+                pruebaId: "b486ccb0-3ab8-45fc-825c-b23fc815f7b1"
+                registradaEn: "2026-12-03T15:30:00Z"
+        "201":
+          description: "Resultado de prueba creado"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Prueba"
+              example:
+                tipo: "FRENOS"
+                equipoId: 14
+                valor: 68.4
+                unidad: "%"
+                resultado: "APROBADO"
+                pruebaId: "b486ccb0-3ab8-45fc-825c-b23fc815f7b1"
+                registradaEn: "2026-12-03T15:30:00Z"
+        "400":
+          description: "Solicitud inválida"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "SOLICITUD_INVALIDA"
+        "401":
+          description: "JWT ausente, inválido o vencido"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "CREDENCIAL_INVALIDA"
+        "404":
+          description: "Recurso requerido inexistente"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "INSPECCION_O_EQUIPO_INEXISTENTE"
+        "409":
+          description: "La operación entra en conflicto con el estado del recurso"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "EQUIPO_NO_HABILITADO"
+        "500":
+          description: "Error interno inesperado"
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                codigo: "ERROR_INTERNO"
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/RegistroPrueba"
+            example:
+              tipo: "FRENOS"
+              equipoId: 14
+              valor: 68.4
+              unidad: "%"
+              resultado: "APROBADO"
+components:
+  securitySchemes:
+    bearerJwt:
+      type: "http"
+      scheme: "bearer"
+      bearerFormat: "JWT"
+  schemas:
+    Inicio:
+      type: "object"
+      required:
+        - "turnoId"
+      properties:
+        turnoId:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+    Inspeccion:
+      type: "object"
+      required:
+        - "turnoId"
+        - "inspeccionId"
+        - "autorizacionId"
+        - "estado"
+      properties:
+        turnoId:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        inspeccionId:
+          type: "string"
+          format: "uuid"
+        autorizacionId:
+          type: "string"
+          format: "uuid"
+        estado:
+          type: "string"
+          enum:
+            - "INICIADA"
+            - "EN_REVISION"
+            - "FINALIZADA"
+        etapaActual:
+          type: "integer"
+          minimum: 1
+        resultadoFinal:
+          type: "string"
+          enum:
+            - "APROBADO"
+            - "RECHAZADO"
+    RegistroPrueba:
+      type: "object"
+      required:
+        - "tipo"
+        - "equipoId"
+        - "valor"
+        - "unidad"
+        - "resultado"
+      properties:
+        tipo:
+          type: "string"
+          enum:
+            - "FRENOS"
+            - "GASES"
+            - "OPACIDAD"
+            - "RUIDO"
+            - "SUSPENSION"
+            - "ALINEACION"
+            - "LUCES"
+        equipoId:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        valor:
+          type: "number"
+          format: "double"
+        unidad:
+          type: "string"
+          minLength: 1
+        resultado:
+          type: "string"
+          enum:
+            - "APROBADO"
+            - "RECHAZADO"
+    Prueba:
+      type: "object"
+      required:
+        - "tipo"
+        - "equipoId"
+        - "valor"
+        - "unidad"
+        - "resultado"
+        - "pruebaId"
+        - "registradaEn"
+      properties:
+        tipo:
+          type: "string"
+          enum:
+            - "FRENOS"
+            - "GASES"
+            - "OPACIDAD"
+            - "RUIDO"
+            - "SUSPENSION"
+            - "ALINEACION"
+            - "LUCES"
+        equipoId:
+          type: "integer"
+          format: "int64"
+          minimum: 1
+        valor:
+          type: "number"
+          format: "double"
+        unidad:
+          type: "string"
+          minLength: 1
+        resultado:
+          type: "string"
+          enum:
+            - "APROBADO"
+            - "RECHAZADO"
+        pruebaId:
+          type: "string"
+          format: "uuid"
+        registradaEn:
+          type: "string"
+          format: "date-time"
+    ResultadoFinal:
+      type: "object"
+      required:
+        - "resultadoFinal"
+      properties:
+        resultadoFinal:
+          type: "string"
+          enum:
+            - "APROBADO"
+            - "RECHAZADO"
+    PaginaInspecciones:
+      type: "object"
+      required:
+        - "items"
+        - "page"
+        - "size"
+        - "total"
+      properties:
+        items:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/Inspeccion"
+        page:
+          type: "integer"
+          minimum: 1
+        size:
+          type: "integer"
+          minimum: 1
+          maximum: 100
+        total:
+          type: "integer"
+          minimum: 0
+    Error:
+      type: "object"
+      required:
+        - "codigo"
+      properties:
+        codigo:
+          type: "string"
+          pattern: "^[A-Z][A-Z0-9_]*$"
