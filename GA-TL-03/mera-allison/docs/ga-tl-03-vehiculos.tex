@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\cod}[1]{\texttt{#1}}
+
+\begin{document}
+
+\begin{center}
+	{\large\bfseries Universidad Técnica Estatal de Quevedo}\\
+	Facultad de Ciencias de la Computación · Carrera de Software\\[4pt]
+	{\Large\bfseries GA-TL-03 — Taller de diseño y documentación del API REST con OpenAPI 3}\\[2pt]
+	API de Vehículos y Clasificación · PFC Revisión Técnica Vehicular (RTV)
+\end{center}
+
+\vspace{-2pt}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+	\toprule
+	\textbf{Asignatura} & Aplicaciones Distribuidas (ISR-701) · SPA 2026–2027 \\
+	\textbf{Docente} & Gleiston Cicerón Guerrero Ulloa, PhD \\
+	\textbf{Estudiante} & Allison Michelle Mera Jumbo (Responsable de Documentación) \\
+	\textbf{Fecha} & 4 de diciembre de 2026 \\
+	\textbf{Ubicación} & \url{https://github.com/NixonPiguave/AppWebRevisionVehicular/tree/master/GA-TL-03/mera-allison} \\
+	\bottomrule
+\end{tabularx}
+
+\section*{1. Alcance}
+El contrato \cod{docs/api/openapi.yaml} (OpenAPI 3.0.3, versión 1.0.0) documenta la parte del proceso central del sistema RTV que registra la ficha del vehículo y la clasifica según la norma NTE INEN 2656 para asignar la línea de revisión. Atiende los requisitos RF-05 a RF-10 de TA-PFC-E1. Para no duplicar trabajo dentro del equipo, el inicio y el resultado de las inspecciones quedan en el contrato de Diego Giraldo, y este contrato sigue sus mismas convenciones: gateway \cod{http://localhost:8080}, prefijo \cod{/api/v1}, paginación con \cod{page} y \cod{size}, y campo \cod{codigo} en los errores. El contrato validó sin errores en Swagger Editor (\cod{docs/img/validacion-swagger.png}).
+
+\section*{2. Justificación de las decisiones de diseño}
+\textbf{Nombres de recursos.} Las rutas usan sustantivos en plural y en español, el idioma del dominio y del equipo: \cod{/vehiculos}. Los datos derivados de una ficha se exponen como subrecursos de \cod{/vehiculos/\{vehiculoId\}}, que son \cod{/clasificacion} y \cod{/historial-uso}, en lugar de verbos como \cod{/clasificarVehiculo}, porque la clasificación se calcula al guardar la ficha (RF-10) y el cliente solo la consulta. Los identificadores son UUID, igual que en el esqueleto de E1, para que no revelen cuántas fichas existen. El versionado va en la ruta (\cod{/api/v1}) para que una versión futura conviva con la actual.
+
+\textbf{Verbos y códigos de estado.} \cod{POST} crea la ficha y responde \cod{201} con la cabecera \cod{Location}. Además exige la cabecera \cod{Idempotency-Key}, que se toma del contrato 0.2 de E1: si se repite una solicitud ya completada con la misma clave, responde \cod{200} con la ficha original en lugar de duplicarla. \cod{GET} consulta y \cod{PATCH} modifica solo los campos enviados (tipo, uso, ejes o peso) y devuelve la ficha reclasificada. Todos los endpoints documentan \cod{200}, \cod{400} (datos o identificador inválidos), \cod{401} (token JWT ausente, inválido o sin rol \cod{INSPECTOR}), \cod{404} y \cod{500}. El \cod{404} cambia según la operación: ficha inexistente, valor fuera del catálogo del centro (RF-06) o página inexistente en un listado. Se añadió \cod{409} para las reglas de negocio que no son errores de formato: placa duplicada en el período (RF-05), ejes incompatibles con el tipo (RF-08), peso fuera de rango sin confirmar (RF-09) y datos insuficientes para clasificar (RF-10).
+
+\textbf{Formato de errores.} Todas las respuestas de error usan el esquema \cod{Error}: \cod{codigo} (estable, en mayúsculas, el mismo campo que usan E1 y el contrato de Inspecciones), \cod{mensaje} para la persona usuaria, \cod{detalles} con la lista de campos y problemas, \cod{fecha} y \cod{ruta}. Así el cliente decide por \cod{codigo} sin interpretar texto y muestra los problemas campo por campo. Los mensajes no incluyen SQL, contraseñas ni detalles internos, como ya exigía E1.
+
+\textbf{Autenticación y paginación.} El esquema \cod{bearerAuth} (HTTP Bearer, formato JWT) se aplica de forma global. El token lo emite el módulo de usuarios (RF-01), que queda fuera de este contrato. Los dos listados reciben \cod{page} (desde 1) y \cod{size} (1 a 100, por defecto 20) y devuelven \cod{items}, \cod{page}, \cod{size} y \cod{total}.
+
+\section*{3. Endpoints y requisitos funcionales}
+{\small
+\begin{tabularx}{\textwidth}{@{}L{1.35cm}L{6.4cm}YL{1.9cm}@{}}
+	\toprule
+	\textbf{Método} & \textbf{Ruta} & \textbf{Operación} & \textbf{RF} \\
+	\midrule
+	POST & \cod{/api/v1/vehiculos} & Registrar la ficha y clasificarla & RF-05 a RF-10 \\
+	GET & \cod{/api/v1/vehiculos?page\&size} & Listar fichas (filtros por placa y tipo) & RF-05 \\
+	GET & \cod{/api/v1/vehiculos/\{vehiculoId\}} & Consultar una ficha por su identificador & RF-05, RF-10 \\
+	PATCH & \cod{/api/v1/vehiculos/\{vehiculoId\}} & Modificar tipo, uso, ejes o peso y reclasificar & RF-06 a RF-10 \\
+	GET & \cod{/api/v1/vehiculos/\{vehiculoId\}}\allowbreak\cod{/clasificacion} & Consultar categoría INEN 2656 y línea & RF-10 \\
+	GET & \cod{/api/v1/vehiculos/\{vehiculoId\}}\allowbreak\cod{/historial-uso} & Listar cambios de uso e impronta & RF-07, RF-04 \\
+	\bottomrule
+\end{tabularx}
+}
+
+La colección de Postman, ubicada en \cod{docs/api/} junto al contrato, contiene los seis endpoints con sus solicitudes y un ejemplo guardado por cada respuesta del contrato. Se generó a partir del propio \cod{openapi.yaml} para que los ejemplos coincidan. Su entorno define las variables \cod{baseUrl} y \cod{token}.
+
+\section*{4. Aportes}
+\begin{tabularx}{\textwidth}{@{}L{3.4cm}YL{3.2cm}@{}}
+	\toprule
+	\textbf{Integrante} & \textbf{Aporte} & \textbf{Evidencia} \\
+	\midrule
+	Allison Mera Jumbo & Diseño y redacción del contrato OpenAPI de Vehículos y Clasificación, validación en Swagger Editor, colección y entorno de Postman, creación de las carpetas individuales del taller en el repositorio del PFC y este documento. & \href{https://github.com/NixonPiguave/AppWebRevisionVehicular/commits/master?author=ameraj2-bit}{Commits de Allison} \\
+	\bottomrule
+\end{tabularx}
+
+\section*{5. Declaración de uso de inteligencia artificial}
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{1.6cm}YY@{}}
+	\toprule
+	\textbf{Herramienta} & \textbf{Versión} & \textbf{Uso} & \textbf{Verificación humana} \\
+	\midrule
+	Claude (Anthropic) & Opus 5.5 & Propuesta de endpoints a partir de RF-05 a RF-10 y del contrato 0.2 de E1; borrador del \cod{openapi.yaml}; generación de la colección de Postman desde el contrato; borrador de este documento. & Aprobación del diseño de endpoints; reparto de recursos acordado con el equipo; validación en Swagger Editor; importación y revisión de la colección en Postman; revisión del texto contra los requisitos de E1. \\
+	\bottomrule
+\end{tabularx}
+
+\end{document}
