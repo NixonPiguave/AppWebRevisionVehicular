@@ -1,0 +1,455 @@
+openapi: 3.0.3
+info:
+  title: RTV - API de usuarios, roles y auditoría
+  version: 0.1.0
+  description: 'Contrato de diseño del módulo de usuarios, roles y auditoría del PFC Revisión Técnica Vehicular,
+    para GA-TL-03 y RF-01 a RF-04. Los ejemplos contienen datos ficticios. Las rutas /api/v1 son el diseño objetivo:
+    no se afirma que estén implementadas en el backend actual. El JWT protege las consultas y la asignación de roles;
+    la creación de sesión recibe credenciales y no requiere un JWT previo.'
+servers:
+- url: http://localhost:8080
+  description: Servidor local previsto para el contrato; requiere implementar o mapear estas rutas.
+tags:
+- name: Sesiones
+- name: Usuarios
+- name: Roles
+- name: Auditoría
+security:
+- bearerJwt: []
+paths:
+  /api/v1/sesiones:
+    post:
+      tags:
+      - Sesiones
+      operationId: crearSesion
+      summary: Autenticar al personal y obtener un JWT
+      description: RF-01. Verifica usuario, contraseña y cuenta activa antes de devolver un JWT. Devuelve 201 al
+        crear una sesión o 200 si recupera la sesión vigente del mismo usuario tras validar sus credenciales. Nunca
+        devuelve 404 por cuenta inexistente. Los ejemplos son ficticios.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credenciales'
+            example:
+              usuario: admin.rtv
+              contrasena: EjemploSoloDemo!2026
+      responses:
+        '200':
+          description: Sesión vigente recuperada tras autenticar las credenciales; no se crea otra sesión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
+              example:
+                sesionId: 305
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbi5ydHYiLCJ1c3VhcmlvSWQiOjEsImV4cCI6MTc5NjQxODAwMH0.eyJlamVtcGxvIjoic2luLWZpcm1hLXZhbGlkYSJ9
+                tipoToken: Bearer
+                expiraEn: 3600
+                usuarioId: 1
+                usuario: admin.rtv
+        '201':
+          description: Sesión creada y JWT emitido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
+              example:
+                sesionId: 305
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbi5ydHYiLCJ1c3VhcmlvSWQiOjEsImV4cCI6MTc5NjQxODAwMH0.eyJlamVtcGxvIjoic2luLWZpcm1hLXZhbGlkYSJ9
+                tipoToken: Bearer
+                expiraEn: 3600
+                usuarioId: 1
+                usuario: admin.rtv
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/CredencialesInvalidas'
+        '404':
+          $ref: '#/components/responses/RutaNoEncontrada'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/usuarios:
+    get:
+      tags:
+      - Usuarios
+      operationId: listarUsuarios
+      summary: Consultar usuarios con paginación
+      description: RF-02 y RF-03. Requiere el permiso USUARIOS_CONSULTAR. Permite identificar las cuentas antes
+        de administrar sus roles. Orden fijo por usuarioId ascendente. Si no hay coincidencias o la página excede
+        el total, devuelve items vacío y 200. No devuelve contraseñas ni credenciales de bases de datos.
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      - name: estado
+        in: query
+        required: false
+        description: Filtra por estado de cuenta.
+        schema:
+          type: string
+          enum:
+          - Activo
+          - Inactivo
+        example: Activo
+      - name: rolId
+        in: query
+        required: false
+        description: Filtra por un rol existente; 404 si no existe.
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 2
+      responses:
+        '200':
+          description: Página de cuentas autorizadas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaUsuarios'
+              example:
+                items:
+                - usuarioId: 12
+                  usuario: maria.inspector
+                  nombre: María
+                  apellido: Vera
+                  email: maria.vera@example.com
+                  estado: Activo
+                  roles:
+                  - rolId: 2
+                    nombre: Inspector RTV
+                page: 1
+                size: 20
+                total: 1
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/RolNoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+  /api/v1/usuarios/{id}:
+    get:
+      tags:
+      - Usuarios
+      operationId: consultarUsuario
+      summary: Consultar una cuenta por su identificador
+      description: RF-02 y RF-03. Requiere USUARIOS_CONSULTAR. Devuelve los roles actuales de la cuenta sin revelar
+        contraseñas ni credenciales de bases de datos.
+      parameters:
+      - $ref: '#/components/parameters/UsuarioId'
+      responses:
+        '200':
+          description: Cuenta y roles actuales.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+              example:
+                usuarioId: 12
+                usuario: maria.inspector
+                nombre: María
+                apellido: Vera
+                email: maria.vera@example.com
+                estado: Activo
+                roles:
+                - rolId: 2
+                  nombre: Inspector RTV
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/UsuarioNoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+components:
+  securitySchemes:
+    bearerJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT de usuario. El servidor comprueba firma, vigencia, sesión activa y permisos vigentes en cada
+        operación protegida.
+  parameters:
+    UsuarioId:
+      name: id
+      in: path
+      required: true
+      description: Identificador positivo de la cuenta.
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 12
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Página desde 1. Una página sin coincidencias devuelve items vacío con 200.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        default: 1
+      example: 1
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Cantidad máxima de elementos por página.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+  responses:
+    SolicitudInvalida:
+      description: Solicitud, parámetros o JSON inválidos. No se realizan cambios.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: SOLICITUD_INVALIDA
+    NoAutenticado:
+      description: JWT ausente, inválido o vencido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: CREDENCIAL_INVALIDA
+      headers:
+        WWW-Authenticate:
+          description: Esquema de autenticación requerido.
+          schema:
+            type: string
+          example: Bearer
+    CredencialesInvalidas:
+      description: Usuario o contraseña incorrectos, cuenta inactiva o sin acceso. Se devuelve el mismo error sin
+        revelar si la cuenta existe.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: CREDENCIAL_INVALIDA
+    Prohibido:
+      description: Sesión válida sin el permiso requerido. No se revelan datos ni se realizan cambios.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: PERMISO_DENEGADO
+    UsuarioNoEncontrado:
+      description: La cuenta solicitada no existe.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: USUARIO_INEXISTENTE
+    RolNoEncontrado:
+      description: Un rol del cuerpo o del filtro no existe. Se conserva la asignación anterior.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: ROL_INEXISTENTE
+    RutaNoEncontrada:
+      description: Ruta de sesiones no disponible en la versión solicitada. No se usa para indicar una cuenta inexistente.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: RUTA_NO_ENCONTRADA
+    ErrorInterno:
+      description: Error interno inesperado, sin detalles de infraestructura.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: ERROR_INTERNO
+  schemas:
+    Credenciales:
+      type: object
+      additionalProperties: false
+      required:
+      - usuario
+      - contrasena
+      properties:
+        usuario:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: admin.rtv
+        contrasena:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+          example: EjemploSoloDemo!2026
+    Sesion:
+      type: object
+      additionalProperties: false
+      required:
+      - sesionId
+      - token
+      - tipoToken
+      - expiraEn
+      - usuarioId
+      - usuario
+      properties:
+        sesionId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 305
+        token:
+          type: string
+          description: JWT ilustrativo; el ejemplo no es una credencial válida.
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbi5ydHYiLCJ1c3VhcmlvSWQiOjEsImV4cCI6MTc5NjQxODAwMH0.eyJlamVtcGxvIjoic2luLWZpcm1hLXZhbGlkYSJ9
+        tipoToken:
+          type: string
+          enum:
+          - Bearer
+          example: Bearer
+        expiraEn:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Vigencia restante en segundos.
+          example: 3600
+        usuarioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1
+        usuario:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: admin.rtv
+    Rol:
+      type: object
+      additionalProperties: false
+      required:
+      - rolId
+      - nombre
+      properties:
+        rolId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 2
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Inspector RTV
+    Usuario:
+      type: object
+      additionalProperties: false
+      required:
+      - usuarioId
+      - usuario
+      - nombre
+      - apellido
+      - email
+      - estado
+      - roles
+      properties:
+        usuarioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 12
+        usuario:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: maria.inspector
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: María
+        apellido:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Vera
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          example: maria.vera@example.com
+        estado:
+          type: string
+          enum:
+          - Activo
+          - Inactivo
+          example: Activo
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rol'
+          example:
+          - rolId: 2
+            nombre: Inspector RTV
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - codigo
+      properties:
+        codigo:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]*$
+          example: SOLICITUD_INVALIDA
+          description: Código estable de error. No expone datos internos ni credenciales.
+    PaginaUsuarios:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Usuario'
+        page:
+          type: integer
+          format: int32
+          minimum: 1
+          example: 1
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+          example: 20
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total de coincidencias antes de paginar.
+          example: 1
