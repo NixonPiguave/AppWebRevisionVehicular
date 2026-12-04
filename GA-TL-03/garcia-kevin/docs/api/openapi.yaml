@@ -1,0 +1,715 @@
+openapi: 3.0.3
+info:
+  title: API de Turnos y Pagos de RTV
+  version: 1.0.0
+  description: Contrato del taller GA-TL-03 SUM. La autorización interna conserva la ruta, la credencial de servicio
+    y el cuerpo del contrato 0.2 de E1. Las otras cinco operaciones son propuestas de diseño.
+servers:
+- url: http://127.0.0.1:8080
+  description: Gateway local
+security:
+- bearerJwt: []
+paths:
+  /api/v1/turnos:
+    post:
+      operationId: crearTurno
+      summary: Registrar un turno
+      description: Propuesta del taller. Repetir la clave y el cuerpo devuelve el turno original.
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+        example: demo-rtv-123
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoTurno'
+            example:
+              vehiculoId: 215
+              servicioId: 3
+              fechaInicio: '2026-12-10'
+      responses:
+        '201':
+          description: Turno creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Turno'
+              example:
+                turnoId: 123
+                vehiculoId: 215
+                servicioId: 3
+                fechaInicio: '2026-12-10'
+                estado: HABILITADO
+        '200':
+          description: Registro recuperado en un reintento válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Turno'
+              example:
+                turnoId: 123
+                vehiculoId: 215
+                servicioId: 3
+                fechaInicio: '2026-12-10'
+                estado: HABILITADO
+        '400':
+          description: Parámetros, cabeceras o cuerpo inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+        '401':
+          description: Credencial ausente o inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CREDENCIAL_INVALIDA
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '404':
+          description: El vehículo o el servicio no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: REFERENCIA_INEXISTENTE
+        '409':
+          description: La clave ya se usó con otros datos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CLAVE_REUTILIZADA
+        '500':
+          description: Fallo inesperado del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ERROR_INTERNO
+    get:
+      operationId: listarTurnos
+      summary: Listar turnos
+      description: Propuesta del taller. Aplica el filtro antes de paginar y ordena por turnoId ascendente. Una consulta
+        sin coincidencias devuelve una lista vacía.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        example: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        example: 20
+      - name: vehiculoId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 215
+      responses:
+        '200':
+          description: Página de turnos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnosPaginados'
+              example:
+                items:
+                - turnoId: 123
+                  vehiculoId: 215
+                  servicioId: 3
+                  fechaInicio: '2026-12-10'
+                  estado: HABILITADO
+                page: 1
+                size: 20
+                total: 1
+        '400':
+          description: Parámetros, cabeceras o cuerpo inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+        '401':
+          description: Credencial ausente o inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CREDENCIAL_INVALIDA
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '404':
+          description: El vehículo indicado como filtro no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: VEHICULO_INEXISTENTE
+        '500':
+          description: Fallo inesperado del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ERROR_INTERNO
+  /api/v1/turnos/{turnoId}:
+    get:
+      operationId: consultarTurno
+      summary: Consultar un turno
+      description: Propuesta del taller. Recupera el turno por identificador.
+      parameters:
+      - name: turnoId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 123
+      responses:
+        '200':
+          description: Turno encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Turno'
+              example:
+                turnoId: 123
+                vehiculoId: 215
+                servicioId: 3
+                fechaInicio: '2026-12-10'
+                estado: HABILITADO
+        '400':
+          description: Parámetros, cabeceras o cuerpo inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+        '401':
+          description: Credencial ausente o inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CREDENCIAL_INVALIDA
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '404':
+          description: No existe el turno indicado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: TURNO_INEXISTENTE
+        '500':
+          description: Fallo inesperado del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ERROR_INTERNO
+  /turnos/{turnoId}/autorizaciones-inspeccion:
+    post:
+      operationId: autorizarInspeccion
+      summary: Autorizar el inicio de una inspección
+      description: Contrato 0.2 de E1. Comprueba turno habilitado y pago confirmado. Una clave y turno repetidos recuperan
+        la autorización. Esta operación no registra cobros.
+      parameters:
+      - name: turnoId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 123
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+        example: demo-rtv-123
+      - name: X-Request-Id
+        in: header
+        required: false
+        schema:
+          type: string
+          format: uuid
+        example: 87caaddc-d5bc-4b46-af7d-32e35d530f10
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjetoVacio'
+            example: {}
+      responses:
+        '201':
+          description: Registro de autorización creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Autorizacion'
+              example:
+                autorizacionId: d747ef3b-ef2d-4c55-8b87-f4a91ac01234
+                turnoId: 123
+          headers:
+            X-Request-Id:
+              description: Identificador de correlación.
+              schema:
+                type: string
+                format: uuid
+              example: 87caaddc-d5bc-4b46-af7d-32e35d530f10
+        '200':
+          description: Registro recuperado en un reintento válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Autorizacion'
+              example:
+                autorizacionId: d747ef3b-ef2d-4c55-8b87-f4a91ac01234
+                turnoId: 123
+          headers:
+            X-Request-Id:
+              description: Identificador de correlación.
+              schema:
+                type: string
+                format: uuid
+              example: 87caaddc-d5bc-4b46-af7d-32e35d530f10
+        '400':
+          description: Parámetros, cabeceras o cuerpo inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+        '401':
+          description: Credencial ausente o inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CREDENCIAL_INVALIDA
+        '404':
+          description: No existe el turno indicado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: TURNO_INEXISTENTE
+        '409':
+          description: El estado del turno o la clave impiden autorizar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                pago_no_confirmado:
+                  value:
+                    codigo: PAGO_NO_CONFIRMADO
+                turno_no_habilitado:
+                  value:
+                    codigo: TURNO_NO_HABILITADO
+                turno_ya_autorizado:
+                  value:
+                    codigo: TURNO_YA_AUTORIZADO
+                clave_reutilizada:
+                  value:
+                    codigo: CLAVE_REUTILIZADA
+        '415':
+          description: Tipo de contenido no admitido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: FORMATO_NO_SOPORTADO
+        '503':
+          description: Persistencia no disponible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: PERSISTENCIA_NO_DISPONIBLE
+        '500':
+          description: Fallo inesperado del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ERROR_INTERNO
+      security:
+      - credencialServicio: []
+      servers:
+      - url: http://turnos-pagos:8081
+        description: Red privada entre servicios. En Postman, configurar baseUrl de acuerdo con el entorno accesible.
+  /api/v1/pagos:
+    post:
+      operationId: registrarPago
+      summary: Registrar un pago
+      description: Propuesta del taller. Registra un pago confirmado por una fuente autorizada. Repetir la clave y el
+        cuerpo recupera el registro.
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._-]{1,128}$
+        example: demo-rtv-123
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoPago'
+            example:
+              turnoId: 123
+              montoCentavos: 2500
+              referencia: RTV-2026-0123
+      responses:
+        '201':
+          description: Pago creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pago'
+              example:
+                pagoId: 789
+                turnoId: 123
+                montoCentavos: 2500
+                referencia: RTV-2026-0123
+                estado: CONFIRMADO
+        '200':
+          description: Registro recuperado en un reintento válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pago'
+              example:
+                pagoId: 789
+                turnoId: 123
+                montoCentavos: 2500
+                referencia: RTV-2026-0123
+                estado: CONFIRMADO
+        '400':
+          description: Parámetros, cabeceras o cuerpo inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+        '401':
+          description: Credencial ausente o inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CREDENCIAL_INVALIDA
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '404':
+          description: No existe el turno indicado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: TURNO_INEXISTENTE
+        '409':
+          description: La referencia pertenece a otro registro o la clave se reutilizó.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: PAGO_EN_CONFLICTO
+        '500':
+          description: Fallo inesperado del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ERROR_INTERNO
+  /api/v1/pagos/{pagoId}:
+    get:
+      operationId: consultarPago
+      summary: Consultar un pago
+      description: Propuesta del taller. Recupera el pago por identificador.
+      parameters:
+      - name: pagoId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 789
+      responses:
+        '200':
+          description: Pago encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pago'
+              example:
+                pagoId: 789
+                turnoId: 123
+                montoCentavos: 2500
+                referencia: RTV-2026-0123
+                estado: CONFIRMADO
+        '400':
+          description: Parámetros, cabeceras o cuerpo inválidos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SOLICITUD_INVALIDA
+        '401':
+          description: Credencial ausente o inválida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: CREDENCIAL_INVALIDA
+          headers:
+            WWW-Authenticate:
+              schema:
+                type: string
+              example: Bearer
+        '404':
+          description: No existe el pago indicado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: PAGO_INEXISTENTE
+        '500':
+          description: Fallo inesperado del servidor.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ERROR_INTERNO
+components:
+  securitySchemes:
+    bearerJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    credencialServicio:
+      type: http
+      scheme: bearer
+      description: Credencial interna configurada como RTV_SERVICE_TOKEN en E1.
+  schemas:
+    NuevoTurno:
+      type: object
+      required:
+      - vehiculoId
+      - servicioId
+      - fechaInicio
+      properties:
+        vehiculoId:
+          type: integer
+          format: int64
+          minimum: 1
+        servicioId:
+          type: integer
+          format: int64
+          minimum: 1
+        fechaInicio:
+          type: string
+          format: date
+      additionalProperties: false
+    Turno:
+      type: object
+      required:
+      - turnoId
+      - vehiculoId
+      - servicioId
+      - fechaInicio
+      - estado
+      properties:
+        turnoId:
+          type: integer
+          format: int64
+          minimum: 1
+        vehiculoId:
+          type: integer
+          format: int64
+          minimum: 1
+        servicioId:
+          type: integer
+          format: int64
+          minimum: 1
+        fechaInicio:
+          type: string
+          format: date
+        estado:
+          type: string
+          enum:
+          - PENDIENTE
+          - HABILITADO
+          - CANCELADO
+      additionalProperties: false
+    TurnosPaginados:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Turno'
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          format: int64
+          minimum: 0
+      additionalProperties: false
+    NuevoPago:
+      type: object
+      required:
+      - turnoId
+      - montoCentavos
+      - referencia
+      properties:
+        turnoId:
+          type: integer
+          format: int64
+          minimum: 1
+        montoCentavos:
+          type: integer
+          minimum: 1
+          description: Importe en centavos de USD.
+        referencia:
+          type: string
+          minLength: 1
+          maxLength: 80
+      additionalProperties: false
+    Pago:
+      type: object
+      required:
+      - pagoId
+      - turnoId
+      - montoCentavos
+      - referencia
+      - estado
+      properties:
+        pagoId:
+          type: integer
+          format: int64
+          minimum: 1
+        turnoId:
+          type: integer
+          format: int64
+          minimum: 1
+        montoCentavos:
+          type: integer
+          minimum: 1
+          description: Importe en centavos de USD.
+        referencia:
+          type: string
+          minLength: 1
+          maxLength: 80
+        estado:
+          type: string
+          enum:
+          - CONFIRMADO
+      additionalProperties: false
+    Autorizacion:
+      type: object
+      required:
+      - autorizacionId
+      - turnoId
+      properties:
+        autorizacionId:
+          type: string
+          format: uuid
+        turnoId:
+          type: integer
+          format: int64
+          minimum: 1
+      additionalProperties: false
+    ObjetoVacio:
+      type: object
+      maxProperties: 0
+      additionalProperties: false
+    Error:
+      type: object
+      required:
+      - codigo
+      properties:
+        codigo:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]*$
+      additionalProperties: false
