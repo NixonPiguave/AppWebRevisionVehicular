@@ -1,0 +1,1961 @@
+{
+  "info": {
+    "_postman_id": "fd64d021-6b75-4a54-82ea-5bd7b2b64d45",
+    "name": "RTV - Usuarios, roles y auditoría - Nixon",
+    "description": "GA-TL-03. Cinco operaciones de RF-01 a RF-04, con ejemplos de diseño coincidentes con openapi.yaml. No son respuestas capturadas de un servidor. baseUrl es el origen sin /api/v1 ni barra final. Los ejemplos de credenciales y JWT son ficticios. Las rutas requieren implementación o mapeo antes de enviar solicitudes al backend actual.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51411651",
+    "_collection_link": "https://go.postman.co/collection/51411651-fd64d021-6b75-4a54-82ea-5bd7b2b64d45?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Autenticar al personal y obtener un JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if ([200, 201].includes(pm.response.code)) {",
+              "  const data = pm.response.json();",
+              "  pm.test(\"La sesión devuelve un JWT\", function () { pm.expect(data.token).to.be.a(\"string\").and.not.empty; });",
+              "  if (data.token) pm.environment.set(\"token\", data.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"admin.rtv\",\n  \"contrasena\": \"EjemploSoloDemo!2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/sesiones",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "sesiones"
+          ]
+        },
+        "description": "RF-01. Verifica usuario, contraseña y cuenta activa antes de devolver un JWT. Devuelve 201 al crear una sesión o 200 si recupera la sesión vigente del mismo usuario tras validar sus credenciales. Nunca devuelve 404 por cuenta inexistente. Los ejemplos son ficticios."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin.rtv\",\n  \"contrasena\": \"EjemploSoloDemo!2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "RF-01. Verifica usuario, contraseña y cuenta activa antes de devolver un JWT. Devuelve 201 al crear una sesión o 200 si recupera la sesión vigente del mismo usuario tras validar sus credenciales. Nunca devuelve 404 por cuenta inexistente. Los ejemplos son ficticios."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"sesionId\": 305,\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbi5ydHYiLCJ1c3VhcmlvSWQiOjEsImV4cCI6MTc5NjQxODAwMH0.eyJlamVtcGxvIjoic2luLWZpcm1hLXZhbGlkYSJ9\",\n  \"tipoToken\": \"Bearer\",\n  \"expiraEn\": 3600,\n  \"usuarioId\": 1,\n  \"usuario\": \"admin.rtv\"\n}"
+        },
+        {
+          "name": "201 Created",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin.rtv\",\n  \"contrasena\": \"EjemploSoloDemo!2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "RF-01. Verifica usuario, contraseña y cuenta activa antes de devolver un JWT. Devuelve 201 al crear una sesión o 200 si recupera la sesión vigente del mismo usuario tras validar sus credenciales. Nunca devuelve 404 por cuenta inexistente. Los ejemplos son ficticios."
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"sesionId\": 305,\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbi5ydHYiLCJ1c3VhcmlvSWQiOjEsImV4cCI6MTc5NjQxODAwMH0.eyJlamVtcGxvIjoic2luLWZpcm1hLXZhbGlkYSJ9\",\n  \"tipoToken\": \"Bearer\",\n  \"expiraEn\": 3600,\n  \"usuarioId\": 1,\n  \"usuario\": \"admin.rtv\"\n}"
+        },
+        {
+          "name": "400 Bad Request",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "RF-01. Verifica usuario, contraseña y cuenta activa antes de devolver un JWT. Devuelve 201 al crear una sesión o 200 si recupera la sesión vigente del mismo usuario tras validar sus credenciales. Nunca devuelve 404 por cuenta inexistente. Los ejemplos son ficticios."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "401 Unauthorized",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin.rtv\",\n  \"contrasena\": \"ClaveIncorrectaDemo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "RF-01. Verifica usuario, contraseña y cuenta activa antes de devolver un JWT. Devuelve 201 al crear una sesión o 200 si recupera la sesión vigente del mismo usuario tras validar sus credenciales. Nunca devuelve 404 por cuenta inexistente. Los ejemplos son ficticios."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "404 Not Found",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin.rtv\",\n  \"contrasena\": \"EjemploSoloDemo!2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "RF-01. Verifica usuario, contraseña y cuenta activa antes de devolver un JWT. Devuelve 201 al crear una sesión o 200 si recupera la sesión vigente del mismo usuario tras validar sus credenciales. Nunca devuelve 404 por cuenta inexistente. Los ejemplos son ficticios. El ejemplo 404 representa la ruta no publicada en el servidor de destino; no una cuenta inexistente."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RUTA_NO_ENCONTRADA\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin.rtv\",\n  \"contrasena\": \"EjemploSoloDemo!2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "RF-01. Verifica usuario, contraseña y cuenta activa antes de devolver un JWT. Devuelve 201 al crear una sesión o 200 si recupera la sesión vigente del mismo usuario tras validar sus credenciales. Nunca devuelve 404 por cuenta inexistente. Los ejemplos son ficticios."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar usuarios con paginación",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/usuarios?page=1&size=20&estado=Activo&rolId=2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "usuarios"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200."
+            },
+            {
+              "key": "size",
+              "value": "20",
+              "description": "Cantidad máxima de elementos por página."
+            },
+            {
+              "key": "estado",
+              "value": "Activo",
+              "description": "Filtra por estado de cuenta."
+            },
+            {
+              "key": "rolId",
+              "value": "2",
+              "description": "Filtra por un rol existente; 404 si no existe."
+            }
+          ]
+        },
+        "description": "RF-02 y RF-03. Requiere el permiso USUARIOS_CONSULTAR. Permite identificar las cuentas antes de administrar sus roles. Orden fijo por usuarioId ascendente. Si no hay coincidencias o la página excede el total, devuelve items vacío y 200. No devuelve contraseñas ni credenciales de bases de datos."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios?page=1&size=20&estado=Activo&rolId=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por estado de cuenta.",
+                  "key": "estado",
+                  "value": "Activo"
+                },
+                {
+                  "description": "Filtra por un rol existente; 404 si no existe.",
+                  "key": "rolId",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere el permiso USUARIOS_CONSULTAR. Permite identificar las cuentas antes de administrar sus roles. Orden fijo por usuarioId ascendente. Si no hay coincidencias o la página excede el total, devuelve items vacío y 200. No devuelve contraseñas ni credenciales de bases de datos."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"items\": [\n    {\n      \"usuarioId\": 12,\n      \"usuario\": \"maria.inspector\",\n      \"nombre\": \"María\",\n      \"apellido\": \"Vera\",\n      \"email\": \"maria.vera@example.com\",\n      \"estado\": \"Activo\",\n      \"roles\": [\n        {\n          \"rolId\": 2,\n          \"nombre\": \"Inspector RTV\"\n        }\n      ]\n    }\n  ],\n  \"page\": 1,\n  \"size\": 20,\n  \"total\": 1\n}"
+        },
+        {
+          "name": "400 Bad Request",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios?page=0&size=20&estado=Activo&rolId=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por estado de cuenta.",
+                  "key": "estado",
+                  "value": "Activo"
+                },
+                {
+                  "description": "Filtra por un rol existente; 404 si no existe.",
+                  "key": "rolId",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere el permiso USUARIOS_CONSULTAR. Permite identificar las cuentas antes de administrar sus roles. Orden fijo por usuarioId ascendente. Si no hay coincidencias o la página excede el total, devuelve items vacío y 200. No devuelve contraseñas ni credenciales de bases de datos."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "401 Unauthorized",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios?page=1&size=20&estado=Activo&rolId=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por estado de cuenta.",
+                  "key": "estado",
+                  "value": "Activo"
+                },
+                {
+                  "description": "Filtra por un rol existente; 404 si no existe.",
+                  "key": "rolId",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere el permiso USUARIOS_CONSULTAR. Permite identificar las cuentas antes de administrar sus roles. Orden fijo por usuarioId ascendente. Si no hay coincidencias o la página excede el total, devuelve items vacío y 200. No devuelve contraseñas ni credenciales de bases de datos."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "404 Not Found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios?page=1&size=20&estado=Activo&rolId=999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por estado de cuenta.",
+                  "key": "estado",
+                  "value": "Activo"
+                },
+                {
+                  "description": "Filtra por un rol existente; 404 si no existe.",
+                  "key": "rolId",
+                  "value": "999999"
+                }
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere el permiso USUARIOS_CONSULTAR. Permite identificar las cuentas antes de administrar sus roles. Orden fijo por usuarioId ascendente. Si no hay coincidencias o la página excede el total, devuelve items vacío y 200. No devuelve contraseñas ni credenciales de bases de datos."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ROL_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios?page=1&size=20&estado=Activo&rolId=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por estado de cuenta.",
+                  "key": "estado",
+                  "value": "Activo"
+                },
+                {
+                  "description": "Filtra por un rol existente; 404 si no existe.",
+                  "key": "rolId",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere el permiso USUARIOS_CONSULTAR. Permite identificar las cuentas antes de administrar sus roles. Orden fijo por usuarioId ascendente. Si no hay coincidencias o la página excede el total, devuelve items vacío y 200. No devuelve contraseñas ni credenciales de bases de datos."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        },
+        {
+          "name": "403 Forbidden",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios?page=1&size=20&estado=Activo&rolId=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por estado de cuenta.",
+                  "key": "estado",
+                  "value": "Activo"
+                },
+                {
+                  "description": "Filtra por un rol existente; 404 si no existe.",
+                  "key": "rolId",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere el permiso USUARIOS_CONSULTAR. Permite identificar las cuentas antes de administrar sus roles. Orden fijo por usuarioId ascendente. Si no hay coincidencias o la página excede el total, devuelve items vacío y 200. No devuelve contraseñas ni credenciales de bases de datos. Para este ejemplo, token válido de una cuenta sin el permiso requerido."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"PERMISO_DENEGADO\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar una cuenta por su identificador",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "usuarios",
+            "{{usuarioId}}"
+          ]
+        },
+        "description": "RF-02 y RF-03. Requiere USUARIOS_CONSULTAR. Devuelve los roles actuales de la cuenta sin revelar contraseñas ni credenciales de bases de datos."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere USUARIOS_CONSULTAR. Devuelve los roles actuales de la cuenta sin revelar contraseñas ni credenciales de bases de datos."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"usuarioId\": 12,\n  \"usuario\": \"maria.inspector\",\n  \"nombre\": \"María\",\n  \"apellido\": \"Vera\",\n  \"email\": \"maria.vera@example.com\",\n  \"estado\": \"Activo\",\n  \"roles\": [\n    {\n      \"rolId\": 2,\n      \"nombre\": \"Inspector RTV\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "400 Bad Request",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "0"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere USUARIOS_CONSULTAR. Devuelve los roles actuales de la cuenta sin revelar contraseñas ni credenciales de bases de datos."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "401 Unauthorized",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere USUARIOS_CONSULTAR. Devuelve los roles actuales de la cuenta sin revelar contraseñas ni credenciales de bases de datos."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "404 Not Found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "999999"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere USUARIOS_CONSULTAR. Devuelve los roles actuales de la cuenta sin revelar contraseñas ni credenciales de bases de datos."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"USUARIO_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere USUARIOS_CONSULTAR. Devuelve los roles actuales de la cuenta sin revelar contraseñas ni credenciales de bases de datos."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        },
+        {
+          "name": "403 Forbidden",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere USUARIOS_CONSULTAR. Devuelve los roles actuales de la cuenta sin revelar contraseñas ni credenciales de bases de datos. Para este ejemplo, token válido de una cuenta sin el permiso requerido."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"PERMISO_DENEGADO\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Reemplazar los roles asignados a una cuenta",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rolesIds\": [\n    2\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}/roles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "usuarios",
+            "{{usuarioId}}",
+            "roles"
+          ]
+        },
+        "description": "RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío. La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin credenciales."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rolesIds\": [\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}",
+                "roles"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío. La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin credenciales."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"usuarioId\": 12,\n  \"roles\": [\n    {\n      \"rolId\": 2,\n      \"nombre\": \"Inspector RTV\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "400 Bad Request",
+          "originalRequest": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rolesIds\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}",
+                "roles"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío. La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin credenciales."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "401 Unauthorized",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rolesIds\": [\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}",
+                "roles"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío. La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin credenciales."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "404 Not Found - UsuarioInexistente",
+          "originalRequest": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rolesIds\": [\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/999999/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "999999",
+                "roles"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío. La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin credenciales."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"USUARIO_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "404 Not Found - RolInexistente",
+          "originalRequest": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rolesIds\": [\n    999999\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}",
+                "roles"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío. La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin credenciales."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ROL_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rolesIds\": [\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}",
+                "roles"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío. La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin credenciales."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        },
+        {
+          "name": "403 Forbidden",
+          "originalRequest": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rolesIds\": [\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/{{usuarioId}}/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "{{usuarioId}}",
+                "roles"
+              ]
+            },
+            "description": "RF-02 y RF-03. Requiere ROLES_ASIGNAR y autorización de administrador. PUT sustituye el conjunto completo de roles por rolesIds y es idempotente. Todos los roles deben existir y estar activos: se valida el conjunto antes de escribir y un fallo conserva la asignación anterior. No se permite un conjunto vacío. La siguiente solicitud protegida usa los permisos actualizados, aunque presente un JWT emitido antes del cambio; el servidor debe consultar permisos vigentes o invalidar la sesión afectada. El cambio confirmado se registra en auditoría de forma atómica con usuario, fecha, acción, registro afectado y resultado, sin credenciales. Para este ejemplo, token válido de una cuenta sin el permiso requerido."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"PERMISO_DENEGADO\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar registros de auditoría con filtros y paginación",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/auditoria/registros?page=1&size=20&usuarioId=1&desde=2026-12-04&hasta=2026-12-04&accion=ASIGNACION_ROLES",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auditoria",
+            "registros"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1",
+              "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200."
+            },
+            {
+              "key": "size",
+              "value": "20",
+              "description": "Cantidad máxima de elementos por página."
+            },
+            {
+              "key": "usuarioId",
+              "value": "1",
+              "description": "Filtra por el usuario que realizó la acción."
+            },
+            {
+              "key": "desde",
+              "value": "2026-12-04",
+              "description": "Día inicial inclusive, zona America/Guayaquil."
+            },
+            {
+              "key": "hasta",
+              "value": "2026-12-04",
+              "description": "Día final inclusive, zona America/Guayaquil."
+            },
+            {
+              "key": "accion",
+              "value": "ASIGNACION_ROLES",
+              "description": "Código de acción; sin coincidencias se devuelve items vacío."
+            }
+          ]
+        },
+        "description": "RF-04 y RF-03. Requiere AUDITORIA_CONSULTAR. Los registros se ordenan por fecha descendente y auditoriaId descendente como desempate. desde y hasta delimitan días inclusivos en America/Guayaquil; desde debe ser menor o igual a hasta. Un usuarioId inexistente devuelve 404; un usuario existente sin coincidencias devuelve una página vacía con 200. No se exponen operaciones para modificar o eliminar estos registros. Los detalles excluyen contraseñas y tokens completos."
+      },
+      "response": [
+        {
+          "name": "200 OK",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auditoria/registros?page=1&size=20&usuarioId=1&desde=2026-12-04&hasta=2026-12-04&accion=ASIGNACION_ROLES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auditoria",
+                "registros"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por el usuario que realizó la acción.",
+                  "key": "usuarioId",
+                  "value": "1"
+                },
+                {
+                  "description": "Día inicial inclusive, zona America/Guayaquil.",
+                  "key": "desde",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Día final inclusive, zona America/Guayaquil.",
+                  "key": "hasta",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Código de acción; sin coincidencias se devuelve items vacío.",
+                  "key": "accion",
+                  "value": "ASIGNACION_ROLES"
+                }
+              ]
+            },
+            "description": "RF-04 y RF-03. Requiere AUDITORIA_CONSULTAR. Los registros se ordenan por fecha descendente y auditoriaId descendente como desempate. desde y hasta delimitan días inclusivos en America/Guayaquil; desde debe ser menor o igual a hasta. Un usuarioId inexistente devuelve 404; un usuario existente sin coincidencias devuelve una página vacía con 200. No se exponen operaciones para modificar o eliminar estos registros. Los detalles excluyen contraseñas y tokens completos."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"items\": [\n    {\n      \"auditoriaId\": 501,\n      \"usuarioId\": 1,\n      \"nombreUsuario\": \"admin.rtv\",\n      \"fecha\": \"2026-12-04T15:00:00-05:00\",\n      \"accion\": \"ASIGNACION_ROLES\",\n      \"entidad\": \"Usuario\",\n      \"registroId\": 12,\n      \"resultado\": \"EXITOSO\",\n      \"detalle\": \"Asignación del rol Inspector RTV al usuario 12.\"\n    }\n  ],\n  \"page\": 1,\n  \"size\": 20,\n  \"total\": 1\n}"
+        },
+        {
+          "name": "400 Bad Request",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auditoria/registros?page=0&size=20&usuarioId=1&desde=2026-12-04&hasta=2026-12-04&accion=ASIGNACION_ROLES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auditoria",
+                "registros"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por el usuario que realizó la acción.",
+                  "key": "usuarioId",
+                  "value": "1"
+                },
+                {
+                  "description": "Día inicial inclusive, zona America/Guayaquil.",
+                  "key": "desde",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Día final inclusive, zona America/Guayaquil.",
+                  "key": "hasta",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Código de acción; sin coincidencias se devuelve items vacío.",
+                  "key": "accion",
+                  "value": "ASIGNACION_ROLES"
+                }
+              ]
+            },
+            "description": "RF-04 y RF-03. Requiere AUDITORIA_CONSULTAR. Los registros se ordenan por fecha descendente y auditoriaId descendente como desempate. desde y hasta delimitan días inclusivos en America/Guayaquil; desde debe ser menor o igual a hasta. Un usuarioId inexistente devuelve 404; un usuario existente sin coincidencias devuelve una página vacía con 200. No se exponen operaciones para modificar o eliminar estos registros. Los detalles excluyen contraseñas y tokens completos."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\"\n}"
+        },
+        {
+          "name": "401 Unauthorized",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auditoria/registros?page=1&size=20&usuarioId=1&desde=2026-12-04&hasta=2026-12-04&accion=ASIGNACION_ROLES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auditoria",
+                "registros"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por el usuario que realizó la acción.",
+                  "key": "usuarioId",
+                  "value": "1"
+                },
+                {
+                  "description": "Día inicial inclusive, zona America/Guayaquil.",
+                  "key": "desde",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Día final inclusive, zona America/Guayaquil.",
+                  "key": "hasta",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Código de acción; sin coincidencias se devuelve items vacío.",
+                  "key": "accion",
+                  "value": "ASIGNACION_ROLES"
+                }
+              ]
+            },
+            "description": "RF-04 y RF-03. Requiere AUDITORIA_CONSULTAR. Los registros se ordenan por fecha descendente y auditoriaId descendente como desempate. desde y hasta delimitan días inclusivos en America/Guayaquil; desde debe ser menor o igual a hasta. Un usuarioId inexistente devuelve 404; un usuario existente sin coincidencias devuelve una página vacía con 200. No se exponen operaciones para modificar o eliminar estos registros. Los detalles excluyen contraseñas y tokens completos."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CREDENCIAL_INVALIDA\"\n}"
+        },
+        {
+          "name": "404 Not Found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auditoria/registros?page=1&size=20&usuarioId=999999&desde=2026-12-04&hasta=2026-12-04&accion=ASIGNACION_ROLES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auditoria",
+                "registros"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por el usuario que realizó la acción.",
+                  "key": "usuarioId",
+                  "value": "999999"
+                },
+                {
+                  "description": "Día inicial inclusive, zona America/Guayaquil.",
+                  "key": "desde",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Día final inclusive, zona America/Guayaquil.",
+                  "key": "hasta",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Código de acción; sin coincidencias se devuelve items vacío.",
+                  "key": "accion",
+                  "value": "ASIGNACION_ROLES"
+                }
+              ]
+            },
+            "description": "RF-04 y RF-03. Requiere AUDITORIA_CONSULTAR. Los registros se ordenan por fecha descendente y auditoriaId descendente como desempate. desde y hasta delimitan días inclusivos en America/Guayaquil; desde debe ser menor o igual a hasta. Un usuarioId inexistente devuelve 404; un usuario existente sin coincidencias devuelve una página vacía con 200. No se exponen operaciones para modificar o eliminar estos registros. Los detalles excluyen contraseñas y tokens completos."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"USUARIO_INEXISTENTE\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auditoria/registros?page=1&size=20&usuarioId=1&desde=2026-12-04&hasta=2026-12-04&accion=ASIGNACION_ROLES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auditoria",
+                "registros"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por el usuario que realizó la acción.",
+                  "key": "usuarioId",
+                  "value": "1"
+                },
+                {
+                  "description": "Día inicial inclusive, zona America/Guayaquil.",
+                  "key": "desde",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Día final inclusive, zona America/Guayaquil.",
+                  "key": "hasta",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Código de acción; sin coincidencias se devuelve items vacío.",
+                  "key": "accion",
+                  "value": "ASIGNACION_ROLES"
+                }
+              ]
+            },
+            "description": "RF-04 y RF-03. Requiere AUDITORIA_CONSULTAR. Los registros se ordenan por fecha descendente y auditoriaId descendente como desempate. desde y hasta delimitan días inclusivos en America/Guayaquil; desde debe ser menor o igual a hasta. Un usuarioId inexistente devuelve 404; un usuario existente sin coincidencias devuelve una página vacía con 200. No se exponen operaciones para modificar o eliminar estos registros. Los detalles excluyen contraseñas y tokens completos."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\"\n}"
+        },
+        {
+          "name": "403 Forbidden",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "type": "text",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auditoria/registros?page=1&size=20&usuarioId=1&desde=2026-12-04&hasta=2026-12-04&accion=ASIGNACION_ROLES",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auditoria",
+                "registros"
+              ],
+              "query": [
+                {
+                  "description": "Página desde 1. Una página sin coincidencias devuelve items vacío con 200.",
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "description": "Cantidad máxima de elementos por página.",
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "description": "Filtra por el usuario que realizó la acción.",
+                  "key": "usuarioId",
+                  "value": "1"
+                },
+                {
+                  "description": "Día inicial inclusive, zona America/Guayaquil.",
+                  "key": "desde",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Día final inclusive, zona America/Guayaquil.",
+                  "key": "hasta",
+                  "value": "2026-12-04"
+                },
+                {
+                  "description": "Código de acción; sin coincidencias se devuelve items vacío.",
+                  "key": "accion",
+                  "value": "ASIGNACION_ROLES"
+                }
+              ]
+            },
+            "description": "RF-04 y RF-03. Requiere AUDITORIA_CONSULTAR. Los registros se ordenan por fecha descendente y auditoriaId descendente como desempate. desde y hasta delimitan días inclusivos en America/Guayaquil; desde debe ser menor o igual a hasta. Un usuarioId inexistente devuelve 404; un usuario existente sin coincidencias devuelve una página vacía con 200. No se exponen operaciones para modificar o eliminar estos registros. Los detalles excluyen contraseñas y tokens completos. Para este ejemplo, token válido de una cuenta sin el permiso requerido."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"PERMISO_DENEGADO\"\n}"
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "usuarioId",
+      "value": "12"
+    }
+  ]
+}
