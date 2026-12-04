@@ -1,0 +1,3 @@
+PS diego@DIEGO 2026-12-04 01:38:34 -05:00 > POST /api/v1/inspecciones (Bearer JWT, Idempotency-Key: demo-101, turnoId: 101)
+{"inspeccionId":"7d36af85-4593-47d3-a850-d9ccc1ed9943","turnoId":101,"autorizacionId":"65644058-8bf9-49cc-aa9a-8db82b4afd1b","estado":"INICIADA"}
+HTTP 200

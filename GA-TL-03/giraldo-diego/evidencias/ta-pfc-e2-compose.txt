@@ -1,0 +1,7 @@
+PS diego@DIEGO 2026-12-04 01:38:34 -05:00 > docker compose ps
+NAME                                        IMAGE                                  COMMAND                  SERVICE           CREATED          STATUS                    PORTS
+appwebrevisionvehicular-db-inspecciones-1   postgres:17-alpine                     "docker-entrypoint.s…"   db-inspecciones   37 minutes ago   Up 37 minutes (healthy)   5432/tcp
+appwebrevisionvehicular-db-turnos-1         postgres:17-alpine                     "docker-entrypoint.s…"   db-turnos         37 minutes ago   Up 37 minutes (healthy)   5432/tcp
+appwebrevisionvehicular-gateway-1           appwebrevisionvehicular-gateway        "docker-entrypoint.s…"   gateway           37 minutes ago   Up 37 minutes (healthy)   127.0.0.1:8080->8080/tcp
+appwebrevisionvehicular-inspecciones-1      appwebrevisionvehicular-inspecciones   "java -jar /app/app.…"   inspecciones      37 minutes ago   Up 37 minutes (healthy)   
+appwebrevisionvehicular-turnos-pagos-1      appwebrevisionvehicular-turnos-pagos   "java -jar /app/app.…"   turnos-pagos      37 minutes ago   Up 37 minutes (healthy)   

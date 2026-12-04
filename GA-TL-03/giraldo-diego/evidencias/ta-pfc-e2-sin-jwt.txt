@@ -1,0 +1,3 @@
+PS diego@DIEGO 2026-12-04 01:38:34 -05:00 > POST /api/v1/inspecciones (sin JWT, turnoId: 101)
+{"codigo":"CREDENCIAL_INVALIDA"}
+HTTP 401
